@@ -225,9 +225,53 @@ export function evaluateReaction(
   }
 
   // ==========================================
+  // ORGANIC TESTS (evaluated before generic Cu2+ hydroxide checks)
+  // ==========================================
+  if (has('egg_albumin') && has('na_oh') && has('cu_so4')) {
+    return {
+      color: '#7c3aed', // Purple/Violet
+      precipitate: { present: false, color: '', type: 'none', details: '' },
+      gas: { present: false, name: '', color: '', smell: '', bubbles: false },
+      temperatureEffect: 'none',
+      balancedEquation: 'Protein + Cu2+ --(alkaline)--> Violet Biuret Complex',
+      inference: 'Violet coloration observed. Proteins confirmed (Biuret Test).',
+      identifiedIon: 'protein',
+      explanation: 'The Biuret test detects peptide bonds. Copper(II) ions complex with peptide nitrogen atoms in basic medium to yield a violet coordination complex.'
+    };
+  }
+
+  if (has('glucose_sol') && has('cu_so4') && has('na_oh')) {
+    if (isHeated) {
+      return {
+        color: 'rgba(255, 255, 255, 0.2)',
+        precipitate: {
+          present: true,
+          color: '#dc2626', // Brick red
+          type: 'powdery',
+          details: 'Brick-red precipitate of Cuprous Oxide Cu2O'
+        },
+        gas: { present: false, name: '', color: '', smell: '', bubbles: false },
+        temperatureEffect: 'none',
+        balancedEquation: 'R-CHO + 2Cu2+ + 5OH- --(heat)--> R-COO- + Cu2O↓ (red) + 3H2O',
+        inference: 'Brick-red precipitate of Cu2O formed. Reducing Sugar (Glucose) confirmed.',
+        identifiedIon: 'reducing_sugar',
+        explanation: 'Fehling\'s/Benedict\'s test contains copper(II) ions in basic complex. Heating with reducing sugars reduces the copper(II) (blue) to insoluble copper(I) oxide (brick-red ppt).'
+      };
+    }
+    return {
+      color: '#2563eb',
+      precipitate: { present: false, color: '', type: 'none', details: '' },
+      gas: { present: false, name: '', color: '', smell: '', bubbles: false },
+      temperatureEffect: 'none',
+      balancedEquation: 'Cu2+ + Glucose --(alkaline, cold)--> Heat required for reduction',
+      inference: 'Deep blue Fehling\'s mixture formed. Heat the vessel to test for reducing sugar.',
+      explanation: 'Fehling\'s test requires gentle heating (water bath) for glucose to reduce Cu2+ ions to brick-red Cu2O.'
+    };
+  }
+
+  // ==========================================
   // CATION TEST: COPPER (Cu2+)
   // ==========================================
-    // Copper Cation C12 reaction logic
   if (has('cu_so4')) {
     // 1. Cu2+ + H2S -> CuS black ppt
     if (has('h2_s_water') || has('na2_s')) {
@@ -770,23 +814,10 @@ export function evaluateReaction(
   }
 
   // ==========================================
-  // ORGANIC TEST: CARBOHYDRATES / PROTEINS
+  // ORGANIC TEST: PROTEINS (XANTHOPROTEIC)
   // ==========================================
   if (has('egg_albumin')) {
-    // 1. Biuret Test: Protein + NaOH + CuSO4 (reagents represented here by na_oh + cu_so4)
-    if (has('na_oh') && has('cu_so4')) {
-      return {
-        color: '#7c3aed', // Purple/Violet
-        precipitate: { present: false, color: '', type: 'none', details: '' },
-        gas: { present: false, name: '', color: '', smell: '', bubbles: false },
-        temperatureEffect: 'none',
-        balancedEquation: 'Protein + Cu2+ --(alkaline)--> Violet Complex',
-        inference: 'Violet coloration observed. Proteins confirmed (Biuret Test).',
-        identifiedIon: 'protein',
-        explanation: 'The Biuret test detects peptide bonds. Copper(II) ions complex with peptide nitrogen atoms in basic medium to yield a violet coordination complex.'
-      };
-    }
-    // 2. Xanthoproteic Test: Protein + conc. HNO3 + heat -> Yellow solution
+    // Xanthoproteic Test: Protein + conc. HNO3 + heat -> Yellow solution
     if (has('conc_hno3')) {
       if (isHeated) {
         return {
@@ -803,29 +834,7 @@ export function evaluateReaction(
     }
   }
 
-  // 3. Glucose + Fehling's Test (simulated by cu_so4 + na_oh + glucose_sol + heat)
-  if (has('glucose_sol') && has('cu_so4') && has('na_oh')) {
-    if (isHeated) {
-      return {
-        color: 'rgba(255, 255, 255, 0.2)',
-        precipitate: {
-          present: true,
-          color: '#dc2626', // Brick red
-          type: 'powdery',
-          details: 'Brick-red precipitate of Cuprous Oxide Cu2O'
-        },
-        gas: { present: false, name: '', color: '', smell: '', bubbles: false },
-        temperatureEffect: 'none',
-        balancedEquation: 'R-CHO + 2Cu2+ + 5OH- --(heat)--> R-COO- + Cu2O↓ (red) + 3H2O',
-        inference: 'Brick-red precipitate of Cu2O formed. Reducing Sugar (Glucose) confirmed.',
-        identifiedIon: 'reducing_sugar',
-        explanation: 'Fehling\'s/Benedict\'s test contains copper(II) ions in basic complex. Heating with reducing sugars reduces the copper(II) (blue) to insoluble copper(I) oxide (brick-red ppt).'
-      };
-    }
-  }
-
-    // Iodine clock reaction kinetics study
-  // 4. Starch + Iodine (simulated by starch_sol or starch_indicator + k_i + conc_h2so4/dil_hcl or KI oxidizes to I2)
+  // Starch + Iodine (oxidized iodide releases I2 which complexes with starch)
   // Let's make starch + KI + Conc H2SO4 release Iodine, turning starch blue-black
   if (hasAny('starch_sol', 'starch_indicator') && has('k_i') && (has('conc_h2so4') || has('dil_hno3'))) {
     return {
