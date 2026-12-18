@@ -319,7 +319,9 @@ export function evaluateReaction(
           },
           gas: { present: false, name: '', color: '', smell: '', bubbles: false },
           temperatureEffect: 'none',
-          balancedEquation: 'CuSO4 + 2NaOH -> Cu(OH)2↓ + Na2SO4',
+          balancedEquation: isAmmonia
+            ? 'CuSO4 + 2NH4OH -> Cu(OH)2↓ + (NH4)2SO4'
+            : 'CuSO4 + 2NaOH -> Cu(OH)2↓ + Na2SO4',
           inference: 'Pale blue precipitate formed. Cu2+ indicated.',
           identifiedIon: 'Cu2+',
           explanation: 'Copper(II) ions react with hydroxide ions to form a pale blue precipitate of copper(II) hydroxide.'
@@ -350,10 +352,12 @@ export function evaluateReaction(
   // ==========================================
   // CATION TEST: FERRIC IRON (Fe3+)
   // ==========================================
-    // Iron Cation C12 reaction logic
   if (has('fe_cl3')) {
     // 1. Fe3+ + NH4OH / NaOH -> Reddish brown ppt
-    if (has('nh4_oh') || has('na_oh') || (has('nh4_cl') && has('nh4_oh'))) {
+    if (has('nh4_oh') || has('na_oh')) {
+      const baseEq = has('nh4_oh')
+        ? 'FeCl3 + 3NH4OH -> Fe(OH)3↓ + 3NH4Cl'
+        : 'FeCl3 + 3NaOH -> Fe(OH)3↓ + 3NaCl';
       return {
         color: 'rgba(255, 255, 255, 0.2)',
         precipitate: {
@@ -364,7 +368,7 @@ export function evaluateReaction(
         },
         gas: { present: false, name: '', color: '', smell: '', bubbles: false },
         temperatureEffect: 'none',
-        balancedEquation: 'FeCl3 + 3NH4OH -> Fe(OH)3↓ + 3NH4Cl',
+        balancedEquation: baseEq,
         inference: 'Reddish-brown gelatinous precipitate. Group III cation (Fe3+) indicated.',
         identifiedIon: 'Fe3+',
         explanation: 'Iron(III) ions precipitate as reddish-brown gelatinous iron(III) hydroxide in basic medium.'
@@ -408,11 +412,13 @@ export function evaluateReaction(
   // ==========================================
   // CATION TEST: ALUMINUM (Al3+)
   // ==========================================
-    // Aluminum Cation C12 reaction logic
   if (has('al_cl3')) {
     // 1. Al3+ + NH4OH/NaOH -> Gelatinous white ppt
-    if (has('nh4_oh') || has('na_oh') || (has('nh4_cl') && has('nh4_oh'))) {
+    if (has('nh4_oh') || has('na_oh')) {
       const isExcessNaOH = has('na_oh') && actionHistory.includes('excess_reagent');
+      const baseEq = has('nh4_oh')
+        ? 'AlCl3 + 3NH4OH -> Al(OH)3↓ + 3NH4Cl'
+        : 'AlCl3 + 3NaOH -> Al(OH)3↓ + 3NaCl';
       
       if (isExcessNaOH) {
         return {
@@ -436,7 +442,7 @@ export function evaluateReaction(
           },
           gas: { present: false, name: '', color: '', smell: '', bubbles: false },
           temperatureEffect: 'none',
-          balancedEquation: 'AlCl3 + 3NH4OH -> Al(OH)3↓ + 3NH4Cl',
+          balancedEquation: baseEq,
           inference: 'White gelatinous precipitate formed. Group III cation (Al3+) indicated.',
           identifiedIon: 'Al3+',
           explanation: 'Aluminum ions precipitate as white gelatinous aluminum hydroxide in alkaline medium.'
@@ -708,25 +714,23 @@ export function evaluateReaction(
   // ==========================================
   // ANION TEST: NITRITE (NO2-)
   // ==========================================
-  if (has('na_oh') || has('na_no2')) {
-    if (has('na_no2') && (has('dil_hcl') || has('dil_h2so4') || has('conc_h2so4') || has('conc_hcl'))) {
-      return {
-        color: 'rgba(254, 243, 199, 0.3)',
-        precipitate: { present: false, color: '', type: 'none', details: '' },
-        gas: {
-          present: true,
-          name: 'NO2',
-          color: '#b45309', // Light brown gas
-          smell: 'pungent, suffocating',
-          bubbles: true
-        },
-        temperatureEffect: 'none',
-        balancedEquation: '2NaNO2 + H2SO4 -> Na2SO4 + HNO2 + HNO3 + NO2↑',
-        inference: 'Brown gas evolved. Nitrite (NO2-) indicated.',
-        identifiedIon: 'NO2-',
-        explanation: 'Nitrite salts react with acids to form unstable nitrous acid, which decomposes to liberate reddish-brown nitrogen dioxide gas.'
-      };
-    }
+  if (has('na_no2') && (has('dil_hcl') || has('dil_h2so4') || has('conc_h2so4') || has('conc_hcl'))) {
+    return {
+      color: 'rgba(254, 243, 199, 0.3)',
+      precipitate: { present: false, color: '', type: 'none', details: '' },
+      gas: {
+        present: true,
+        name: 'NO2',
+        color: '#b45309', // Light brown gas
+        smell: 'pungent, suffocating',
+        bubbles: true
+      },
+      temperatureEffect: 'none',
+      balancedEquation: '2NaNO2 + H2SO4 -> Na2SO4 + HNO2 + HNO3 + NO2↑',
+      inference: 'Brown gas evolved. Nitrite (NO2-) indicated.',
+      identifiedIon: 'NO2-',
+      explanation: 'Nitrite salts react with acids to form unstable nitrous acid, which decomposes to liberate reddish-brown nitrogen dioxide gas.'
+    };
   }
 
   // ==========================================
