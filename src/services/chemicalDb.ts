@@ -463,8 +463,56 @@ export const CHEMICAL_DATABASE: Record<string, Chemical> = {
     category: 'reagent',
     synonyms: ['potassium ferrocyanide', 'k4[fe(cn)6]', 'ferrocyanide'],
     description: 'Yellow solution. Gives Prussian blue precipitate with Fe3+ and chocolate brown with Cu2+.',
-    safetyFlags: [],
+    safetyFlags: ['irritant'],
     hazardsDescription: 'Low toxicity under neutral conditions, but contact with strong acids releases toxic hydrogen cyanide gas!'
+  },
+  'blue_litmus': {
+    id: 'blue_litmus',
+    name: 'Blue Litmus Solution',
+    formula: 'Litmus (aq)',
+    state: 'aqueous',
+    color: '#2563eb',
+    category: 'indicator',
+    synonyms: ['blue litmus', 'litmus solution', 'litmus'],
+    description: 'Acid-base indicator dye used in the Lake Test for Aluminum (Al3+). Turns red in acidic solutions.',
+    safetyFlags: [],
+    hazardsDescription: 'Non-hazardous organic dye solution.'
+  },
+  'k2_cro4': {
+    id: 'k2_cro4',
+    name: 'Potassium Chromate Solution',
+    formula: 'K2CrO4 (aq)',
+    state: 'aqueous',
+    color: '#facc15',
+    category: 'reagent',
+    synonyms: ['potassium chromate', 'k2cro4', 'chromate'],
+    description: 'Bright yellow solution used to confirm Pb2+ (yellow PbCrO4 ppt) and Ba2+ (yellow BaCrO4 ppt).',
+    safetyFlags: ['toxic', 'carcinogen', 'oxidizer'],
+    hazardsDescription: 'Hexavalent chromium compound. Highly toxic and carcinogenic; handle with gloves and dispose safely.'
+  },
+  'lime_water': {
+    id: 'lime_water',
+    name: 'Lime Water',
+    formula: 'Ca(OH)2 (aq)',
+    state: 'aqueous',
+    color: 'rgba(255, 255, 255, 0.15)',
+    category: 'reagent',
+    synonyms: ['lime water', 'calcium hydroxide', 'ca(oh)2', 'slaked lime'],
+    description: 'Saturated aqueous calcium hydroxide solution. Turns milky when CO2 gas is passed through it.',
+    safetyFlags: ['irritant'],
+    hazardsDescription: 'Alkaline solution; irritating to eyes and skin.'
+  },
+  'oxalic_acid': {
+    id: 'oxalic_acid',
+    name: 'Oxalic Acid Solution',
+    formula: 'H2C2O4 (aq)',
+    state: 'aqueous',
+    color: 'rgba(255, 255, 255, 0.18)',
+    category: 'organic',
+    synonyms: ['oxalic acid', 'h2c2o4', 'ethanedioic acid'],
+    description: 'Standard primary reducing agent solution for KMnO4 redox titrations. Must be heated to 60–70°C before titration.',
+    safetyFlags: ['corrosive', 'toxic'],
+    hazardsDescription: 'Harmful if swallowed or absorbed through skin. Corrosive to eyes and mucous membranes.'
   },
   'k_scn': {
     id: 'k_scn',
