@@ -221,7 +221,24 @@ export function evaluateReaction(
       }
     }
 
-    // 3. Pb2+ + K2CrO4 -> PbCrO4 yellow ppt (Wait, K2CrO4 can be modeled with chromate, or let's use other reactions if needed)
+    // 3. Pb2+ + K2CrO4 -> PbCrO4 yellow ppt
+    if (has('k2_cro4')) {
+      return {
+        color: 'rgba(255, 255, 255, 0.2)',
+        precipitate: {
+          present: true,
+          color: '#eab308',
+          type: 'powdery',
+          details: 'Yellow precipitate of Lead Chromate (PbCrO4), insoluble in acetic acid'
+        },
+        gas: { present: false, name: '', color: '', smell: '', bubbles: false },
+        temperatureEffect: 'none',
+        balancedEquation: 'Pb(NO3)2 + K2CrO4 -> PbCrO4↓ + 2KNO3',
+        inference: 'Yellow precipitate of Lead Chromate formed. Pb2+ confirmed.',
+        identifiedIon: 'Pb2+',
+        explanation: 'Lead(II) ions react with potassium chromate to form yellow lead chromate, which is insoluble in dilute acetic acid but soluble in hot NaOH.'
+      };
+    }
   }
 
   // ==========================================
@@ -266,6 +283,18 @@ export function evaluateReaction(
       balancedEquation: 'Cu2+ + Glucose --(alkaline, cold)--> Heat required for reduction',
       inference: 'Deep blue Fehling\'s mixture formed. Heat the vessel to test for reducing sugar.',
       explanation: 'Fehling\'s test requires gentle heating (water bath) for glucose to reduce Cu2+ ions to brick-red Cu2O.'
+    };
+  }
+
+  if (has('sucrose_sol') && has('cu_so4') && has('na_oh') && isHeated) {
+    return {
+      color: '#2563eb',
+      precipitate: { present: false, color: '', type: 'none', details: '' },
+      gas: { present: false, name: '', color: '', smell: '', bubbles: false },
+      temperatureEffect: 'none',
+      balancedEquation: 'Sucrose + Fehling\'s Solution --(heat)--> No Reaction (Non-reducing Sugar)',
+      inference: 'Solution stays blue; no brick-red precipitate formed. Non-reducing sugar (Sucrose) indicated.',
+      explanation: 'Sucrose lacks a free aldehyde or hemiacetal ketone group, so it cannot reduce Cu2+ ions in Fehling\'s solution without prior acid hydrolysis.'
     };
   }
 
@@ -413,6 +442,25 @@ export function evaluateReaction(
   // CATION TEST: ALUMINUM (Al3+)
   // ==========================================
   if (has('al_cl3')) {
+    // Lake Test: Al3+ + Blue Litmus + NH4OH -> Floating blue lake
+    if (has('blue_litmus') && has('nh4_oh')) {
+      return {
+        color: 'rgba(255, 255, 255, 0.12)',
+        precipitate: {
+          present: true,
+          color: '#2563eb',
+          type: 'gelatinous',
+          details: 'Blue floating lake of Al(OH)3 adsorbing blue litmus dye'
+        },
+        gas: { present: false, name: '', color: '', smell: '', bubbles: false },
+        temperatureEffect: 'none',
+        balancedEquation: 'AlCl3 + 3NH4OH + Blue Litmus -> [Al(OH)3 · Litmus Dye]↓ (blue lake) + 3NH4Cl',
+        inference: 'Blue gelatinous lake floating in a colorless solution. Al3+ confirmed (Lake Test).',
+        identifiedIon: 'Al3+',
+        explanation: 'Gelatinous white Al(OH)3 adsorbs the blue litmus dye from the solution, leaving the supernatant liquid colorless and forming a floating blue lake.'
+      };
+    }
+
     // 1. Al3+ + NH4OH/NaOH -> Gelatinous white ppt
     if (has('nh4_oh') || has('na_oh')) {
       const isExcessNaOH = has('na_oh') && actionHistory.includes('excess_reagent');
@@ -507,6 +555,25 @@ export function evaluateReaction(
         explanation: 'Zinc sulfide precipitates in alkaline medium because the sulfide ion concentration is high enough to exceed the Ksp of ZnS.'
       };
     }
+
+    // 3. Zn2+ + K4[Fe(CN)6] -> White/bluish-white ppt
+    if (has('k4_fe_cn_6')) {
+      return {
+        color: 'rgba(255, 255, 255, 0.2)',
+        precipitate: {
+          present: true,
+          color: '#cbd5e1',
+          type: 'powdery',
+          details: 'White/bluish-white precipitate of Zinc Ferrocyanide Zn2[Fe(CN)6]'
+        },
+        gas: { present: false, name: '', color: '', smell: '', bubbles: false },
+        temperatureEffect: 'none',
+        balancedEquation: '2ZnSO4 + K4[Fe(CN)6] -> Zn2[Fe(CN)6]↓ + 2K2SO4',
+        inference: 'Bluish-white precipitate formed. Zn2+ confirmed.',
+        identifiedIon: 'Zn2+',
+        explanation: 'Zinc(II) ions react with potassium ferrocyanide to precipitate white to bluish-white zinc ferrocyanide.'
+      };
+    }
   }
 
   // ==========================================
@@ -532,8 +599,40 @@ export function evaluateReaction(
       };
     }
 
-    // 2. Ni2+ + NaOH -> Green ppt
-    if (has('na_oh')) {
+    // 2. Ni2+ + H2S (in basic medium) -> Black ppt of NiS
+    if ((has('h2_s_water') || has('na2_s')) && (has('nh4_oh') || has('na_oh'))) {
+      return {
+        color: 'rgba(255, 255, 255, 0.2)',
+        precipitate: {
+          present: true,
+          color: '#111827',
+          type: 'powdery',
+          details: 'Black precipitate of Nickel Sulfide (NiS)'
+        },
+        gas: { present: false, name: '', color: '', smell: '', bubbles: false },
+        temperatureEffect: 'none',
+        balancedEquation: 'NiSO4 + H2S --(NH4OH)--> NiS↓ + H2SO4',
+        inference: 'Black precipitate formed in basic medium. Group IV cation (Ni2+) indicated.',
+        identifiedIon: 'Ni2+',
+        explanation: 'In alkaline medium (NH4Cl + NH4OH), sulfide concentration is sufficient to precipitate black Group IV NiS.'
+      };
+    }
+
+    // 3. Ni2+ + NaOH / NH4OH -> Green ppt (or blue complex in excess NH4OH)
+    if (has('nh4_oh') && actionHistory.includes('excess_reagent')) {
+      return {
+        color: '#2563eb',
+        precipitate: { present: false, color: '', type: 'none', details: '' },
+        gas: { present: false, name: '', color: '', smell: '', bubbles: false },
+        temperatureEffect: 'none',
+        balancedEquation: 'NiSO4 + 6NH4OH -> [Ni(NH3)6]SO4 + 6H2O',
+        inference: 'Deep blue solution formed due to hexaamminenickel(II) complex.',
+        identifiedIon: 'Ni2+',
+        explanation: 'Nickel(II) hydroxide dissolves in excess aqueous ammonia to form the soluble blue-violet [Ni(NH3)6]2+ complex.'
+      };
+    }
+
+    if (has('na_oh') || has('nh4_oh')) {
       return {
         color: 'rgba(255, 255, 255, 0.2)',
         precipitate: {
@@ -544,7 +643,9 @@ export function evaluateReaction(
         },
         gas: { present: false, name: '', color: '', smell: '', bubbles: false },
         temperatureEffect: 'none',
-        balancedEquation: 'NiSO4 + 2NaOH -> Ni(OH)2↓ + Na2SO4',
+        balancedEquation: has('nh4_oh')
+          ? 'NiSO4 + 2NH4OH -> Ni(OH)2↓ + (NH4)2SO4'
+          : 'NiSO4 + 2NaOH -> Ni(OH)2↓ + Na2SO4',
         inference: 'Green precipitate formed. Ni2+ indicated.',
         explanation: 'Nickel(II) forms a green precipitate of Nickel(II) hydroxide with alkali.'
       };
@@ -597,6 +698,25 @@ export function evaluateReaction(
         explanation: 'Barium ions react with sulfate ions to form barium sulfate, which is highly insoluble in water and dilute acids.'
       };
     }
+
+    // Barium + Chromate -> yellow ppt (BaCrO4)
+    if (has('k2_cro4')) {
+      return {
+        color: 'rgba(255, 255, 255, 0.2)',
+        precipitate: {
+          present: true,
+          color: '#eab308',
+          type: 'powdery',
+          details: 'Yellow precipitate of Barium Chromate BaCrO4'
+        },
+        gas: { present: false, name: '', color: '', smell: '', bubbles: false },
+        temperatureEffect: 'none',
+        balancedEquation: 'BaCl2 + K2CrO4 -> BaCrO4↓ + 2KCl',
+        inference: 'Yellow precipitate formed. Group V cation (Ba2+) confirmed.',
+        identifiedIon: 'Ba2+',
+        explanation: 'Barium ions react with potassium chromate in acetic acid medium to precipitate yellow BaCrO4, distinguishing Ba2+ from Ca2+ and Sr2+.'
+      };
+    }
   }
 
   // ==========================================
@@ -646,8 +766,26 @@ export function evaluateReaction(
   }
 
   // ==========================================
-  // ANION TEST: CARBONATE (CO3^2-)
+  // ANION TEST: CARBONATE (CO3^2-) & LIME WATER
   // ==========================================
+  if (has('na2_co3') && has('lime_water')) {
+    return {
+      color: 'rgba(241, 245, 249, 0.7)',
+      precipitate: {
+        present: true,
+        color: '#f8fafc',
+        type: 'powdery',
+        details: 'Milky white precipitate of Calcium Carbonate (CaCO3)'
+      },
+      gas: { present: false, name: '', color: '', smell: '', bubbles: false },
+      temperatureEffect: 'none',
+      balancedEquation: 'CO2 + Ca(OH)2 -> CaCO3↓ (milky) + H2O',
+      inference: 'Lime water turned milky. Carbonate (CO3^2-) confirmed.',
+      identifiedIon: 'CO32-',
+      explanation: 'Evolved carbon dioxide reacts with aqueous calcium hydroxide (lime water) to form insoluble white calcium carbonate, producing turbidity.'
+    };
+  }
+
   if (has('na2_co3') && (has('dil_hcl') || has('dil_h2so4') || has('conc_h2so4') || has('conc_hcl'))) {
     return {
       color: 'rgba(255, 255, 255, 0.2)',
@@ -880,6 +1018,28 @@ export function evaluateReaction(
       inference: 'Characteristic violet coloration observed. Phenolic group confirmed.',
       identifiedIon: 'phenol',
       explanation: 'Phenol reacts with neutral ferric chloride solution to form a soluble coordination complex of iron(III) which exhibits a deep violet/purple color.'
+    };
+  }
+
+  // ==========================================
+  // UREA TEST (Amide hydrolysis)
+  // ==========================================
+  if (has('urea_sol') && has('na_oh') && isHeated) {
+    return {
+      color: 'rgba(255, 255, 255, 0.2)',
+      precipitate: { present: false, color: '', type: 'none', details: '' },
+      gas: {
+        present: true,
+        name: 'NH3',
+        color: 'rgba(255, 255, 255, 0.12)',
+        smell: 'pungent ammonia odor',
+        bubbles: true
+      },
+      temperatureEffect: 'none',
+      balancedEquation: 'NH2CONH2 + 2NaOH --(heat)--> Na2CO3 + 2NH3↑',
+      inference: 'Pungent ammonia gas evolved on heating with NaOH. Amide group (-CONH2) indicated.',
+      identifiedIon: 'amide',
+      explanation: 'Urea undergoes alkaline hydrolysis when boiled with sodium hydroxide, releasing ammonia gas that turns moist red litmus paper blue.'
     };
   }
 
