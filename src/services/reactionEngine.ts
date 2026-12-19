@@ -1043,6 +1043,176 @@ export function evaluateReaction(
     };
   }
 
+  // ==========================================
+  // CONC. ACID ANION FUMES & ACETATE / Mg2+ / INDICATORS
+  // ==========================================
+  if (has('k_br') && has('conc_h2so4')) {
+    return {
+      color: 'rgba(180, 83, 9, 0.3)',
+      precipitate: { present: false, color: '', type: 'none', details: '' },
+      gas: {
+        present: true,
+        name: 'Br2',
+        color: '#b45309',
+        smell: 'pungent, irritating bromine vapors',
+        bubbles: true
+      },
+      temperatureEffect: 'exothermic',
+      balancedEquation: '2KBr + 3H2SO4 (conc) -> 2KHSO4 + SO2↑ + Br2↑ (red-brown) + 2H2O',
+      inference: 'Reddish-brown vapors of Bromine (Br2) evolved. Bromide (Br-) indicated.',
+      identifiedIon: 'Br-',
+      explanation: 'Concentrated sulfuric acid oxidizes bromide ions to reddish-brown bromine vapors with a pungent odor.'
+    };
+  }
+
+  if (has('k_i') && has('conc_h2so4') && !hasAny('starch_sol', 'starch_indicator')) {
+    return {
+      color: 'rgba(88, 28, 135, 0.3)',
+      precipitate: { present: false, color: '', type: 'none', details: '' },
+      gas: {
+        present: true,
+        name: 'I2',
+        color: '#6b21a8',
+        smell: 'pungent violet iodine fumes',
+        bubbles: true
+      },
+      temperatureEffect: 'exothermic',
+      balancedEquation: '8KI + 5H2SO4 (conc) -> 4K2SO4 + H2S↑ + 4I2↑ (violet) + 4H2O',
+      inference: 'Deep violet vapors of Iodine (I2) evolved. Iodide (I-) indicated.',
+      identifiedIon: 'I-',
+      explanation: 'Concentrated sulfuric acid oxidizes iodide ions to violet iodine vapors, which turn starch paper dark blue-black.'
+    };
+  }
+
+  if (has('na_cl') && has('conc_h2so4')) {
+    return {
+      color: 'rgba(255, 255, 255, 0.2)',
+      precipitate: { present: false, color: '', type: 'none', details: '' },
+      gas: {
+        present: true,
+        name: 'HCl',
+        color: 'rgba(241, 245, 249, 0.35)',
+        smell: 'pungent acidic fumes',
+        bubbles: true
+      },
+      temperatureEffect: 'exothermic',
+      balancedEquation: 'NaCl + H2SO4 (conc) -> NaHSO4 + HCl↑',
+      inference: 'Colorless pungent fumes of HCl evolved. Chloride (Cl-) indicated.',
+      identifiedIon: 'Cl-',
+      explanation: 'Concentrated sulfuric acid displaces volatile hydrogen chloride gas, which forms dense white NH4Cl fumes with a rod dipped in NH4OH.'
+    };
+  }
+
+  if (has('k_no3') && has('conc_h2so4') && !has('fe_so4_aq') && isHeated) {
+    return {
+      color: 'rgba(254, 243, 199, 0.3)',
+      precipitate: { present: false, color: '', type: 'none', details: '' },
+      gas: {
+        present: true,
+        name: 'NO2',
+        color: '#b45309',
+        smell: 'pungent brown NO2 fumes',
+        bubbles: true
+      },
+      temperatureEffect: 'exothermic',
+      balancedEquation: '4HNO3 --(heat)--> 4NO2↑ + O2↑ + 2H2O',
+      inference: 'Brown fumes of NO2 intensified on heating. Nitrate (NO3-) indicated.',
+      identifiedIon: 'NO3-',
+      explanation: 'Nitric acid formed by conc. H2SO4 decomposes on heating to liberate reddish-brown nitrogen dioxide gas.'
+    };
+  }
+
+  if (has('ch3coo_na') && hasAny('dil_h2so4', 'dil_hcl', 'conc_h2so4')) {
+    return {
+      color: 'rgba(255, 255, 255, 0.2)',
+      precipitate: { present: false, color: '', type: 'none', details: '' },
+      gas: {
+        present: true,
+        name: 'CH3COOH',
+        color: 'rgba(255, 255, 255, 0.08)',
+        smell: 'characteristic vinegar smell',
+        bubbles: false
+      },
+      temperatureEffect: 'none',
+      balancedEquation: '2CH3COONa + H2SO4 -> Na2SO4 + 2CH3COOH (vinegar odor)',
+      inference: 'Characteristic vinegar-like odor detected. Acetate (CH3COO-) indicated.',
+      identifiedIon: 'CH3COO-',
+      explanation: 'Stronger mineral acids displace weak acetic acid from acetate salts, giving a distinct vinegar aroma.'
+    };
+  }
+
+  if (has('mg_so4') && hasAny('na_oh', 'nh4_oh')) {
+    return {
+      color: 'rgba(255, 255, 255, 0.2)',
+      precipitate: {
+        present: true,
+        color: '#f8fafc',
+        type: 'gelatinous',
+        details: 'White precipitate of Magnesium Hydroxide Mg(OH)2'
+      },
+      gas: { present: false, name: '', color: '', smell: '', bubbles: false },
+      temperatureEffect: 'none',
+      balancedEquation: has('nh4_oh')
+        ? 'MgSO4 + 2NH4OH -> Mg(OH)2↓ + (NH4)2SO4'
+        : 'MgSO4 + 2NaOH -> Mg(OH)2↓ + Na2SO4',
+      inference: 'White precipitate of Mg(OH)2 formed. Magnesium (Mg2+) indicated.',
+      identifiedIon: 'Mg2+',
+      explanation: 'Magnesium ions react with hydroxide ions in alkaline medium to precipitate sparingly soluble white magnesium hydroxide.'
+    };
+  }
+
+  // Acid-Base Indicators
+  const isAcidic = hasAny('dil_hcl', 'conc_hcl', 'dil_h2so4', 'conc_h2so4', 'dil_hno3', 'conc_hno3', 'acetic_acid');
+  const isBasic = hasAny('na_oh', 'nh4_oh', 'na2_co3', 'lime_water');
+
+  if (has('phenolphthalein') && (isAcidic || isBasic)) {
+    return {
+      color: isBasic ? '#ec4899' : 'rgba(255, 255, 255, 0.15)',
+      precipitate: { present: false, color: '', type: 'none', details: '' },
+      gas: { present: false, name: '', color: '', smell: '', bubbles: false },
+      temperatureEffect: 'none',
+      balancedEquation: isBasic
+        ? 'HIn (colorless) + OH- -> In- (pink) + H2O'
+        : 'In- (pink) + H+ -> HIn (colorless)',
+      inference: isBasic
+        ? 'Solution turned deep pink — basic medium (pH > 8.2).'
+        : 'Solution remains colorless — acidic/neutral medium (pH < 8.2).',
+      explanation: 'Phenolphthalein is a weak organic acid indicator that ionizes into a pink quinonoid form in basic solutions.'
+    };
+  }
+
+  if (has('methyl_orange') && (isAcidic || isBasic)) {
+    return {
+      color: isAcidic ? '#ef4444' : '#facc15',
+      precipitate: { present: false, color: '', type: 'none', details: '' },
+      gas: { present: false, name: '', color: '', smell: '', bubbles: false },
+      temperatureEffect: 'none',
+      balancedEquation: isAcidic
+        ? 'MeO- (yellow) + H+ -> HMeO (red)'
+        : 'HMeO (red) + OH- -> MeO- (yellow) + H2O',
+      inference: isAcidic
+        ? 'Solution turned red — acidic medium (pH < 3.1).'
+        : 'Solution turned yellow — basic medium (pH > 4.4).',
+      explanation: 'Methyl orange transitions from red below pH 3.1 to yellow above pH 4.4.'
+    };
+  }
+
+  if (has('blue_litmus') && (isAcidic || isBasic)) {
+    return {
+      color: isAcidic ? '#ef4444' : '#2563eb',
+      precipitate: { present: false, color: '', type: 'none', details: '' },
+      gas: { present: false, name: '', color: '', smell: '', bubbles: false },
+      temperatureEffect: 'none',
+      balancedEquation: isAcidic
+        ? 'Litmus (blue) + H+ -> Litmus-H (red)'
+        : 'Litmus-H (red) + OH- -> Litmus (blue) + H2O',
+      inference: isAcidic
+        ? 'Blue litmus turned red — acidic solution confirmed.'
+        : 'Litmus remains blue — alkaline solution.',
+      explanation: 'Litmus dye changes color based on hydrogen ion concentration, appearing red in acid and blue in base.'
+    };
+  }
+
   // If no specific reaction triggers, return default outcome
   return defaultOutcome;
 }
