@@ -55,8 +55,38 @@ export function evaluateSafety(chemicalIds: string[], actionHistory: string[]): 
     };
   }
 
-  // 4. MEDIUM DANGER: Sodium Sulfide + Acids -> Toxic H2S Gas
-    // Detect H2S release hazard
+  // 4. MEDIUM DANGER: KMnO4 + HCl -> Chlorine (Cl2) gas
+  if (has('k_mn_o4_aq') && (has('dil_hcl') || has('conc_hcl'))) {
+    return {
+      isSafe: false,
+      dangerLevel: 'medium',
+      hazardTitle: 'Toxic Chlorine (Cl2) Gas Evolution',
+      explanation: 'Potassium permanganate oxidizes hydrochloric acid to liberate toxic chlorine (Cl2) gas, which also invalidates redox titration readings by consuming KMnO4.',
+      precautions: [
+        'Always use dilute Sulfuric Acid (H2SO4) — never HCl — to acidify KMnO4 titrations.',
+        'Avoid inhaling greenish-yellow pungent fumes.'
+      ]
+    };
+  }
+
+  // 5. MEDIUM DANGER: Bromide / Iodide + Conc. H2SO4 -> Halogen Vapors
+  if (has('conc_h2so4') && (has('k_br') || has('k_i'))) {
+    const isBromide = has('k_br');
+    return {
+      isSafe: false,
+      dangerLevel: 'medium',
+      hazardTitle: isBromide ? 'Corrosive Bromine (Br2) Vapors' : 'Irritating Iodine (I2) Vapors',
+      explanation: isBromide
+        ? 'Concentrated sulfuric acid oxidizes bromide salts into dense reddish-brown bromine vapors, which severely irritate eyes and lungs.'
+        : 'Concentrated sulfuric acid oxidizes iodide salts into violet iodine vapors that can irritate the respiratory tract and stain skin/equipment.',
+      precautions: [
+        'Perform concentrated acid halide tests inside a fume hood.',
+        'Use minimal salt quantities and keep the test tube pointed away from your face.'
+      ]
+    };
+  }
+
+  // 6. MEDIUM DANGER: Sodium Sulfide + Acids -> Toxic H2S Gas
   if (has('na2_s') && (has('dil_hcl') || has('dil_h2so4') || has('conc_h2so4') || has('conc_hcl') || has('dil_hno3'))) {
     return {
       isSafe: false,
@@ -70,8 +100,7 @@ export function evaluateSafety(chemicalIds: string[], actionHistory: string[]): 
     };
   }
 
-  // 5. MEDIUM DANGER: Sodium Nitrite + Acids -> Toxic NO2 Gas
-    // Detect NO2 release hazard
+  // 7. MEDIUM DANGER: Sodium Nitrite + Acids -> Toxic NO2 Gas
   if (has('na_no2') && (has('dil_hcl') || has('dil_h2so4') || has('conc_h2so4') || has('conc_hcl'))) {
     return {
       isSafe: false,
@@ -85,7 +114,7 @@ export function evaluateSafety(chemicalIds: string[], actionHistory: string[]): 
     };
   }
 
-  // 6. MEDIUM DANGER: Sodium Sulfite + Acids -> Pungent SO2 Gas
+  // 8. MEDIUM DANGER: Sodium Sulfite + Acids -> Pungent SO2 Gas
   if (has('na2_so3') && (has('dil_hcl') || has('dil_h2so4') || has('conc_h2so4') || has('conc_hcl'))) {
     return {
       isSafe: false,
@@ -99,17 +128,30 @@ export function evaluateSafety(chemicalIds: string[], actionHistory: string[]): 
     };
   }
 
-  // 7. LOW/MEDIUM DANGER: Nessler\'s Reagent (Mercury Toxics)
-    // Detect heavy metal exposure hazard
+  // 9. LOW DANGER: Nessler's Reagent (Mercury Toxics)
   if (has('nessler_reagent') && (has('dil_hcl') || has('conc_hcl') || has('dil_h2so4') || has('conc_h2so4'))) {
     return {
       isSafe: true, // Lab simulation proceeds, but flags caution
       dangerLevel: 'low',
-      hazardTitle: 'Mercury Heavy Metal Exposure & Neutralization hazard',
+      hazardTitle: 'Mercury Heavy Metal Exposure & Neutralization Hazard',
       explanation: 'Nessler\'s reagent contains mercury (K2[HgI4]). Adding strong acids to it neutralizes the KOH base and causes toxic mercuric salts to precipitate, creating chemical waste disposal hazards.',
       precautions: [
         'Avoid skin contact. Mercury compounds are neurotoxic and absorbable.',
         'Dispose of Nessler\'s reagent waste in designated heavy metal containers.'
+      ]
+    };
+  }
+
+  // 10. LOW DANGER: Potassium Chromate (Hexavalent Chromium)
+  if (has('k2_cro4')) {
+    return {
+      isSafe: true,
+      dangerLevel: 'low',
+      hazardTitle: 'Hexavalent Chromium (Cr VI) Caution',
+      explanation: 'Potassium chromate contains carcinogenic Cr(VI) ions. Handle in small volumes wearing nitrile gloves and goggles.',
+      precautions: [
+        'Never pour chromate waste down the regular sink.',
+        'Collect residue in the designated heavy-metal waste bottle.'
       ]
     };
   }
