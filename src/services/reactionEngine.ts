@@ -26,7 +26,8 @@ export interface ReactionOutcome {
 export function evaluateReaction(
   chemicalIds: string[],
   temperature: number, // in Celsius, standard is 25, heated is e.g. 70-100
-  actionHistory: string[] // e.g. 'stir', 'filter', 'heat'
+  actionHistory: string[], // e.g. 'stir', 'filter', 'heat'
+  titrateVolume: number = 0 // optional burette mL added
 ): ReactionOutcome {
   // Normalize chemicals list
   const uniqueChemicals = Array.from(new Set(chemicalIds));
@@ -107,30 +108,66 @@ export function evaluateReaction(
   // ==========================================
   // REDOX TITRATION: KMnO4 + Mohr's Salt / Oxalic Acid
   // ==========================================
-  // KMnO4 (purple) + Mohr's Salt (FeSO4) + acid -> Fe3+ (very pale yellow) + Mn2+ (colorless)
-  if (has('k_mn_o4_aq') && (has('fe_so4_aq') || has('na2_c2o4')) && (has('dil_h2so4') || has('conc_h2so4'))) {
-    const isOxalate = has('na2_c2o4');
+  if (has('k_mn_o4_aq') && (has('fe_so4_aq') || has('na2_c2o4') || has('oxalic_acid')) && (has('dil_h2so4') || has('conc_h2so4'))) {
+    const isOxalate = has('na2_c2o4') || has('oxalic_acid');
     
     if (isOxalate && !isHeated) {
-      // Oxalic acid titration requires warming to 60C, otherwise reaction is extremely slow
       return {
         color: '#a21caf', // remains purple-pink
         precipitate: { present: false, color: '', type: 'none', details: '' },
         gas: { present: false, name: '', color: '', smell: '', bubbles: false },
         temperatureEffect: 'none',
-        balancedEquation: '2KMnO4 + 5Na2C2O4 + 8H2SO4 -> K2SO4 + 2MnSO4 + 5Na2SO4 + 10CO2 + 8H2O (SLOW AT RT)',
+        balancedEquation: has('oxalic_acid')
+          ? '2KMnO4 + 5H2C2O4 + 3H2SO4 -> K2SO4 + 2MnSO4 + 10CO2 + 8H2O (SLOW AT RT)'
+          : '2KMnO4 + 5Na2C2O4 + 8H2SO4 -> K2SO4 + 2MnSO4 + 5Na2SO4 + 10CO2 + 8H2O (SLOW AT RT)',
         inference: 'Slow reaction. Purple color of KMnO4 does not decolorize immediately at room temperature.',
         explanation: 'Oxalate ions react slowly with permanganate at room temperature because the activation energy is high. Warmed solution (60-70°C) is required for KMnO4 to decolorize rapidly.'
       };
     }
 
-    // Reaction happens! KMnO4 is decolorized.
     const reactionEq = isOxalate 
-      ? '2KMnO4 + 5Na2C2O4 + 8H2SO4 -> K2SO4 + 2MnSO4 + 5Na2SO4 + 10CO2↑ + 8H2O'
+      ? (has('oxalic_acid')
+          ? '2KMnO4 + 5H2C2O4 + 3H2SO4 -> K2SO4 + 2MnSO4 + 10CO2↑ + 8H2O'
+          : '2KMnO4 + 5Na2C2O4 + 8H2SO4 -> K2SO4 + 2MnSO4 + 5Na2SO4 + 10CO2↑ + 8H2O')
       : '2KMnO4 + 10FeSO4 + 8H2SO4 -> K2SO4 + 2MnSO4 + 5Fe2(SO4)3 + 8H2O';
+
+    const kmno4Count = chemicalIds.filter(id => id === 'k_mn_o4_aq').length;
+    const isOverTitrated = titrateVolume > 16 || (actionHistory.includes('excess_reagent') && kmno4Count >= 2);
+    const isEndpoint = !isOverTitrated && (titrateVolume >= 10 || actionHistory.includes('excess_reagent') || titrateVolume === 0);
+
+    if (isOverTitrated) {
+      return {
+        color: '#86198f', // Deep purple - excess KMnO4
+        precipitate: { present: false, color: '', type: 'none', details: '' },
+        gas: { present: isOxalate, name: 'CO2', color: 'rgba(255, 255, 255, 0.1)', smell: 'odorless', bubbles: isOxalate },
+        temperatureEffect: 'exothermic',
+        balancedEquation: reactionEq,
+        inference: 'Over-titrated! Deep purple color persists due to excess unreacted KMnO4.',
+        explanation: 'All reducing agent has already been oxidized. Additional drops of permanganate accumulate and turn the solution dark purple — note the reading at the first faint permanent pale pink instead.'
+      };
+    }
+
+    if (isEndpoint) {
+      return {
+        color: 'rgba(244, 114, 182, 0.45)', // Faint permanent pale pink
+        precipitate: { present: false, color: '', type: 'none', details: '' },
+        gas: { 
+          present: isOxalate, 
+          name: 'CO2', 
+          color: 'rgba(255, 255, 255, 0.1)', 
+          smell: 'odorless', 
+          bubbles: isOxalate 
+        },
+        temperatureEffect: 'exothermic',
+        balancedEquation: reactionEq,
+        inference: 'Permanent pale pink color observed! Equivalence / Endpoint reached.',
+        identifiedIon: isOxalate ? 'C2O42-' : 'Fe2+',
+        explanation: `Potassium Permanganate (Mn VII, purple) is reduced to Manganese sulfate (Mn II, colorless) by ${isOxalate ? 'oxalate' : 'ferrous'} ions in acidic medium. The first excess drop imparts a persistent pale pink tint (self-indicator).`
+      };
+    }
     
     return {
-      color: 'rgba(255, 255, 255, 0.2)', // Colorless Mn2+
+      color: 'rgba(255, 255, 255, 0.2)', // Colorless while reducing agent remains
       precipitate: { present: false, color: '', type: 'none', details: '' },
       gas: { 
         present: isOxalate, 
@@ -141,8 +178,8 @@ export function evaluateReaction(
       },
       temperatureEffect: 'exothermic',
       balancedEquation: reactionEq,
-      inference: 'Permanganate color discharged (decolorized). Endpoint reached.',
-      explanation: `Potassium Permanganate (Mn VII, purple) is reduced to Manganese sulfate (Mn II, colorless) by ${isOxalate ? 'oxalate' : 'ferrous'} ions in acidic medium. This represents a quantitative redox titration.`
+      inference: 'Permanganate color rapidly decolorized — titration in progress.',
+      explanation: `Added KMnO4 (${titrateVolume.toFixed(1)} mL) is being consumed by ${isOxalate ? 'oxalate' : 'ferrous'} ions, producing colorless Mn2+. Continue dripping until a faint permanent pink persists.`
     };
   }
 
