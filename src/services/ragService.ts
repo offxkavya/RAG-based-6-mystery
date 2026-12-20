@@ -115,7 +115,7 @@ const KNOWLEDGE_BASE: KnowledgeDoc[] = [
     id: 'kinetics_demo',
     title: 'Chemical Kinetics & Iodine Clock Reaction',
     category: 'kinetics',
-    content: 'Chemical kinetics study reaction rates. The rate increases with temperature (Arrhenius equation) and reactant concentration. In the starch-iodine clock reaction (Landolt reaction), lodate ions (IO3-) react with bisulfite (HSO3-) to generate iodide (I-). Once bisulfite is completely consumed, free iodine (I2) is rapidly produced, which complexes instantly with starch to produce a sudden, dramatic dark blue-black color. The time taken for this blue color to appear represents the reaction rate. Higher concentrations of iodate or higher temperatures speed up the reaction, causing the "clock" to trigger much faster.',
+    content: 'Chemical kinetics study reaction rates. The rate increases with temperature (Arrhenius equation) and reactant concentration. In the starch-iodine clock reaction (Landolt reaction), iodate ions (IO3-) react with bisulfite (HSO3-) to generate iodide (I-). Once bisulfite is completely consumed, free iodine (I2) is rapidly produced, which complexes instantly with starch to produce a sudden, dramatic dark blue-black color. The time taken for this blue color to appear represents the reaction rate. Higher concentrations of iodate or higher temperatures speed up the reaction, causing the "clock" to trigger much faster.',
     citations: 'NCERT Class XII Chemistry Textbook - Chemical Kinetics Practicals',
     keywords: ['kinetics', 'rate of reaction', 'iodine clock', 'starch-iodine', 'blue black', 'concentration', 'temperature clock', 'landolt']
   },
@@ -137,38 +137,53 @@ const KNOWLEDGE_BASE: KnowledgeDoc[] = [
   }
 ];
 
+function escapeKeyword(keyword: string): string {
+  return keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function matchesKeyword(query: string, keyword: string): boolean {
+  const escaped = escapeKeyword(keyword);
+  if (keyword.length <= 4 && /^[a-z0-9]+$/i.test(keyword)) {
+    return new RegExp(`(?<![a-z0-9])${escaped}(?![a-z0-9])`, 'i').test(query);
+  }
+  return query.includes(keyword.toLowerCase());
+}
+
 /**
  * Performs local index lookup based on terms and keywords.
  */
 export function searchKnowledgeBase(query: string): RagResponse {
-  const normalizedQuery = query.toLowerCase();
-  const searchTerms = normalizedQuery.split(/\s+/).filter(t => t.length > 2);
+  const normalizedQuery = query.toLowerCase().trim();
+  const stopWords = new Set(['the', 'and', 'for', 'how', 'why', 'what', 'when', 'where', 'with', 'from', 'that', 'this', 'does', 'are', 'can', 'test']);
+  const searchTerms = normalizedQuery
+    .replace(/[^a-z0-9+\-^\s]/g, ' ')
+    .split(/\s+/)
+    .filter(t => t.length > 2 && !stopWords.has(t));
   
   // Calculate score for each document
   const scoredDocs = KNOWLEDGE_BASE.map(doc => {
     let score = 0;
     
-    // Keyword match (high weight)
-    // Match against each predefined keyword for scoring
+    // Keyword match (high weight, boundary-aware for short tokens)
     doc.keywords.forEach(keyword => {
-      if (normalizedQuery.includes(keyword)) {
-        // Keyword boost score
+      if (matchesKeyword(normalizedQuery, keyword)) {
         score += 15;
       }
     });
 
     // Title match
-    if (doc.title.toLowerCase().includes(normalizedQuery)) {
+    if (normalizedQuery.length > 3 && doc.title.toLowerCase().includes(normalizedQuery)) {
       score += 30;
     }
 
-    // Term match in content
+    // Term match in title/content
     searchTerms.forEach(term => {
-      if (doc.content.toLowerCase().includes(term)) {
+      const termRegex = new RegExp(`(?<![a-z0-9])${escapeKeyword(term)}(?![a-z0-9])`, 'i');
+      if (termRegex.test(doc.content)) {
         score += 2;
       }
-      if (doc.title.toLowerCase().includes(term)) {
-        score += 5;
+      if (termRegex.test(doc.title)) {
+        score += 6;
       }
     });
 
@@ -202,7 +217,7 @@ export function searchKnowledgeBase(query: string): RagResponse {
 
   // Let's create smart contextual answers based on keywords
   if (normalizedQuery.includes('why') && normalizedQuery.includes('heat') && normalizedQuery.includes('oxalic')) {
-    responseText = "We must heat the Oxalic acid solution to 60–70°C before titrating with Potassium Permanganate (KMnO4) because the reaction between oxalic acid and KMnO4 is extremely slow at room temperature due to a high activation energy. Heating supplies the necessary thermal energy to overcome this activation barrier. Once the reaction starts, the manganese(II) ions produced act as an autocalyst (autocatalysis), speeding up the reaction further. However, we do not boil it, as oxalic acid can decompose at boiling temperatures.";
+    responseText = "We must heat the Oxalic acid solution to 60–70°C before titrating with Potassium Permanganate (KMnO4) because the reaction between oxalic acid and KMnO4 is extremely slow at room temperature due to a high activation energy. Heating supplies the necessary thermal energy to overcome this activation barrier. Once the reaction starts, the manganese(II) ions produced act as an autocatalyst (autocatalysis), speeding up the reaction further. However, we do not boil it, as oxalic acid can decompose at boiling temperatures.";
   } else if (normalizedQuery.includes('brown ring') || (normalizedQuery.includes('test') && normalizedQuery.includes('nitrate'))) {
     responseText = "The Brown Ring Test is the confirmatory test for Nitrate ions (NO3-). In this test, a freshly prepared solution of Ferrous Sulfate (FeSO4) is added to the nitrate salt solution. Then, concentrated Sulfuric Acid (H2SO4) is poured slowly down the sides of the test tube. A brown ring of [Fe(H2O)5(NO)]SO4 (nitrosoferrous sulfate) forms at the junction of the acid and aqueous layers. It is critical to use freshly prepared FeSO4 because ferrous ions (Fe2+) oxidize rapidly in air to ferric ions (Fe3+), which do not form the brown complex.";
   } else if (normalizedQuery.includes('cherry-red') || normalizedQuery.includes('dmg') || (normalizedQuery.includes('test') && normalizedQuery.includes('nickel'))) {
