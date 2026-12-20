@@ -329,24 +329,33 @@ Guidelines:
 
   try {
     if (provider === 'gemini') {
-      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [
-            { role: 'user', parts: [{ text: systemPrompt }] },
-            ...history.map(h => ({
-              role: h.role === 'assistant' ? 'model' : 'user',
-              parts: [{ text: h.content }]
-            })),
-            { role: 'user', parts: [{ text: query }] }
-          ]
-        })
-      });
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [
+              ...history.map(h => ({
+                role: h.role === 'assistant' ? 'model' : 'user',
+                parts: [{ text: h.content }]
+              })),
+              { role: 'user', parts: [{ text: query }] }
+            ]
+          })
+        }
+      );
+      if (!response.ok) {
+        throw new Error(`Gemini API returned HTTP ${response.status}`);
+      }
       const data = await response.json();
-      return data.candidates[0].content.parts[0].text;
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) {
+        throw new Error('Gemini API returned an empty response');
+      }
+      return text;
     } else {
-      // OpenAI
       const response = await fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',
         headers: {
@@ -362,11 +371,19 @@ Guidelines:
           ]
         })
       });
+      if (!response.ok) {
+        throw new Error(`OpenAI API returned HTTP ${response.status}`);
+      }
       const data = await response.json();
-      return data.choices[0].message.content;
+      const text = data?.choices?.[0]?.message?.content;
+      if (!text) {
+        throw new Error('OpenAI API returned an empty response');
+      }
+      return text;
     }
   } catch (error) {
-    console.error("AI API call failed, falling back to local retrieval:", error);
-    return `${retrieval.answer}\n\n*(Note: Live AI failed to connect. Displaying locally retrieved syllabus text)*`;
+    const message = error instanceof Error ? error.message : 'Connection failed';
+    console.error('AI API call failed, falling back to local retrieval:', message);
+    return `${retrieval.answer}\n\n*(Note: Live AI unavailable — ${message}. Showing locally retrieved syllabus text.)*`;
   }
 }
