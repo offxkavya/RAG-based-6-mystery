@@ -128,6 +128,46 @@ const KNOWLEDGE_BASE: KnowledgeDoc[] = [
     keywords: ['colloid', 'sol', 'starch sol', 'egg albumin', 'adsorption', 'charcoal', 'acetic acid adsorption', 'lyophilic', 'lyophobic']
   },
   {
+    id: 'sulfite_nitrite_anions',
+    title: 'Distinguishing Sulfite (SO3^2-) and Nitrite (NO2-)',
+    category: 'salt_analysis',
+    content: 'Both belong to the dilute acid group. Sulfite (SO3^2-) releases colorless SO2 gas with a pungent burning-sulfur smell; SO2 turns acidified potassium dichromate (K2Cr2O7) paper green due to reduction of Cr(VI) to Cr(III). Carbonate (CO3^2-) instead gives odorless CO2 that turns lime water milky (does not turn dichromate green). Nitrite (NO2-) releases reddish-brown NO2 fumes on adding dilute H2SO4 directly in the cold — distinguishing it from Nitrate (NO3-), which needs concentrated H2SO4 and heating.',
+    citations: 'NCERT Class XII Chemistry Practical Manual - Anion Analysis (Dilute Acid Group)',
+    keywords: ['sulfite', 'so3', 'so2', 'burning sulfur', 'dichromate', 'nitrite', 'no2', 'no2-', 'distinguish carbonate', 'carbonate from sulfite']
+  },
+  {
+    id: 'sulfate_acetate_anions',
+    title: 'Analysis of Sulfate (SO4^2-) and Acetate (CH3COO-)',
+    category: 'salt_analysis',
+    content: 'Sulfate (SO4^2-) is tested with Barium Chloride (BaCl2) reagent in dilute HCl medium, yielding a dense white precipitate of Barium Sulfate (BaSO4) which is insoluble in concentrated acids. Acetate (CH3COO-) releases acetic acid vapors with a distinct vinegar smell when treated with dilute H2SO4 or oxalic acid paste. Confirmatory test for acetate: Neutral FeCl3 gives a deep red coloration due to ferric acetate complex.',
+    citations: 'NCERT Class XII Chemistry Practical Manual - Special Anions',
+    keywords: ['sulfate', 'so4', 'baso4', 'barium sulfate', 'acetate', 'ch3coo', 'vinegar', 'oxalic acid paste', 'ferric acetate']
+  },
+  {
+    id: 'group5_cations',
+    title: 'Group V Cations: Barium (Ba2+), Calcium (Ca2+), Magnesium (Mg2+)',
+    category: 'salt_analysis',
+    content: 'Group V cations (Ba2+, Sr2+, Ca2+) precipitate as carbonates with ammonium carbonate in the presence of NH4Cl and NH4OH. Ba2+ is confirmed by adding Potassium Chromate (K2CrO4) to give a yellow precipitate of Barium Chromate (BaCrO4) insoluble in acetic acid. Ca2+ is confirmed by adding Ammonium Oxalate ((NH4)2C2O4) yielding white Calcium Oxalate (CaC2O4). Magnesium (Mg2+, Group VI) forms a white precipitate of Mg(OH)2 with alkali or MgNH4PO4 with disodium hydrogen phosphate.',
+    citations: 'NCERT Class XII Chemistry Practical Manual - Cation Analysis (Groups V & VI)',
+    keywords: ['barium', 'ba2+', 'bacro4', 'chromate', 'calcium', 'ca2+', 'oxalate', 'magnesium', 'mg2+', 'group v', 'group 5', 'group vi']
+  },
+  {
+    id: 'electrochemistry_lab',
+    title: 'Electrochemistry: EMF & Daniel Cell Practical',
+    category: 'electrochemistry',
+    content: 'A Daniell cell consists of a Zn rod dipped in ZnSO4 (anode, oxidation) and a Cu rod dipped in CuSO4 (cathode, reduction) connected by a KCl/agar salt bridge. Standard cell EMF is E°cell = E°cathode - E°anode = 0.34 - (-0.76) = +1.10 V. The Nernst equation describes concentration dependence: E = E° - (0.0591/n) log([Zn2+]/[Cu2+]) at 298 K. The salt bridge maintains electrical neutrality and prevents liquid junction potential.',
+    citations: 'NCERT Class XII Chemistry Textbook - Electrochemistry',
+    keywords: ['electrochemistry', 'daniell cell', 'daniel cell', 'emf', 'salt bridge', 'nernst', 'electrode', 'anode', 'cathode', 'galvanic']
+  },
+  {
+    id: 'chromatography_lab',
+    title: 'Paper Chromatography & Rf Value Determination',
+    category: 'chromatography',
+    content: 'Paper chromatography separates colored pigments based on differential partition between a stationary phase (water trapped in cellulose filter paper) and a mobile phase (organic solvent). The Retention Factor is defined as Rf = (distance traveled by solute) / (distance traveled by solvent front). Rf is always between 0 and 1, unitless, and characteristic of a substance in a given solvent system at constant temperature.',
+    citations: 'NCERT Class XII Chemistry Practical Manual - Chromatography',
+    keywords: ['chromatography', 'paper chromatography', 'rf', 'rf value', 'retention factor', 'solvent front', 'stationary phase', 'mobile phase', 'pigment']
+  },
+  {
     id: 'organic_tests',
     title: 'Functional Groups: Carbohydrates, Proteins, Phenols',
     category: 'organic',
@@ -224,6 +264,8 @@ export function searchKnowledgeBase(query: string): RagResponse {
     responseText = "Nickel(II) ions (Ni2+) are confirmed by adding Dimethylglyoxime (DMG) reagent to a nickel solution that has been made basic with Ammonium Hydroxide (NH4OH). This produces a highly specific, bright cherry-red precipitate of Nickel Dimethylglyoximate [Ni(dmg)2]. The reaction must be performed in basic conditions because the complexation releases protons (H+), and the base neutralizes them to shift the equilibrium towards precipitate formation.";
   } else if (normalizedQuery.includes('lake test') || (normalizedQuery.includes('test') && normalizedQuery.includes('aluminum'))) {
     responseText = "The Lake Test is used to confirm Aluminum ions (Al3+). When ammonium hydroxide is added to Al3+, Al(OH)3 precipitates as a gelatinous white solid. In the Lake Test, we perform this precipitation in the presence of blue litmus solution. The gelatinous aluminum hydroxide precipitate adsorbs the blue dye molecules onto its surface, resulting in a blue precipitate (the 'lake') suspended in a completely colorless liquid.";
+  } else if (normalizedQuery.includes('carbonate') && normalizedQuery.includes('sulfite')) {
+    responseText = "To distinguish Carbonate (CO3^2-) from Sulfite (SO3^2-), add dilute H2SO4 or HCl to each salt: Carbonate releases odorless CO2 gas with brisk effervescence that turns lime water milky (CaCO3) and does not affect acidified K2Cr2O7 paper. Sulfite releases pungent SO2 gas (burning-sulfur odor) that turns orange acidified K2Cr2O7 paper green due to Cr3+ formation.";
   } else if (normalizedQuery.includes('lead') && normalizedQuery.includes('golden spangles')) {
     responseText = "The Golden Spangles test confirms Lead ions (Pb2+). Adding Potassium Iodide (KI) to a lead solution precipitates yellow Lead Iodide (PbI2). If you add water, heat the mixture to boiling, the precipitate dissolves because PbI2 is much more soluble in hot water. When the solution is allowed to cool slowly, Lead Iodide recrystallizes as beautiful, glittering golden-yellow hexagonal plates that look like sparkling spangles floating in the test tube.";
   }
@@ -239,7 +281,9 @@ export function searchKnowledgeBase(query: string): RagResponse {
     titration: ['Why is sulfuric acid used in KMnO4 titrations?', 'What is the role of KMnO4 as a self-indicator?', 'How do I prepare standard Oxalic acid?'],
     organic: ['How does Fehling\'s test identify reducing sugars?', 'What is the difference between Biuret and Xanthoproteic tests?', 'How does phenol react with neutral FeCl3?'],
     kinetics: ['What is the Landolt Clock reaction?', 'How does temperature affect reaction rate?'],
-    colloids: ['How is a ferric hydroxide sol prepared?', 'What is the difference between lyophilic and lyophobic sols?']
+    colloids: ['How is a ferric hydroxide sol prepared?', 'What is the difference between lyophilic and lyophobic sols?'],
+    electrochemistry: ['What is the role of the salt bridge?', 'Write the Nernst equation at 298 K.'],
+    chromatography: ['How is Rf value calculated?', 'What are the stationary and mobile phases?']
   };
 
   const primaryCategory = primaryDoc.category;
