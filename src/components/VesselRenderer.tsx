@@ -29,6 +29,10 @@ export const VesselRenderer: React.FC<VesselRendererProps> = ({
   const bubbles = useRef<{ x: number; y: number; speed: number; radius: number; opacity: number }[]>([]);
   const precipitateParticles = useRef<{ x: number; y: number; targetY: number; size: number; color: string; speed: number }[]>([]);
   const lastPptKey = useRef<string>('');
+  const temperatureRef = useRef<number>(temperature);
+  useEffect(() => {
+    temperatureRef.current = temperature;
+  }, [temperature]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -284,8 +288,18 @@ export const VesselRenderer: React.FC<VesselRendererProps> = ({
           ctx.globalAlpha = 1.0;
         }
 
-        // 5. Precipitate rendering
-        if (outcome.precipitate.present) {
+        // 5. Precipitate rendering (or Brown Ring junction layer for NO3-)
+        const isBrownRing = outcome.identifiedIon === 'NO3-' && outcome.precipitate.details.toLowerCase().includes('brown ring');
+        if (isBrownRing) {
+          const ringY = topY + (bottomY - topY) * 0.45;
+          const ringGrad = ctx.createLinearGradient(0, ringY - 8, 0, ringY + 8);
+          ringGrad.addColorStop(0, 'rgba(120, 53, 15, 0)');
+          ringGrad.addColorStop(0.45, 'rgba(120, 53, 15, 0.95)');
+          ringGrad.addColorStop(0.55, 'rgba(92, 34, 10, 0.95)');
+          ringGrad.addColorStop(1, 'rgba(120, 53, 15, 0)');
+          ctx.fillStyle = ringGrad;
+          ctx.fillRect(0, ringY - 8, width, 16);
+        } else if (outcome.precipitate.present) {
           precipitateParticles.current.forEach(p => {
             ctx.fillStyle = p.color;
             ctx.beginPath();
@@ -325,6 +339,27 @@ export const VesselRenderer: React.FC<VesselRendererProps> = ({
         }
 
         ctx.restore();
+
+        // 5b. Colored fume / steam vapor above meniscus
+        if (outcome.gas.present || temperatureRef.current > 70) {
+          ctx.save();
+          const vaporColor = outcome.gas.present && outcome.gas.color && !outcome.gas.color.includes('255, 255, 255')
+            ? outcome.gas.color
+            : 'rgba(226, 232, 240, 0.25)';
+          const t = Date.now() * 0.0025;
+          for (let i = 0; i < 4; i++) {
+            const vx = width / 2 + Math.sin(t + i * 1.7) * 18;
+            const progress = ((t * 0.6 + i * 0.25) % 1);
+            const vy = topY - 12 - progress * 45;
+            const radius = 10 + progress * 14;
+            ctx.globalAlpha = (1 - progress) * (outcome.gas.present ? 0.45 : 0.22);
+            ctx.fillStyle = vaporColor;
+            ctx.beginPath();
+            ctx.arc(vx, vy, radius, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
       }
 
       // 6. Draw pouring animation stream if active
