@@ -28,6 +28,7 @@ export const VesselRenderer: React.FC<VesselRendererProps> = ({
   // Particle systems
   const bubbles = useRef<{ x: number; y: number; speed: number; radius: number; opacity: number }[]>([]);
   const precipitateParticles = useRef<{ x: number; y: number; targetY: number; size: number; color: string; speed: number }[]>([]);
+  const lastPptKey = useRef<string>('');
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -36,30 +37,39 @@ export const VesselRenderer: React.FC<VesselRendererProps> = ({
     if (!ctx) return;
 
     // Set canvas resolution matching element size
-    canvas.width = canvas.clientWidth * window.devicePixelRatio;
-    canvas.height = canvas.clientHeight * window.devicePixelRatio;
-    ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+    const dpr = window.devicePixelRatio || 1;
+    const width = canvas.clientWidth || 160;
+    const height = canvas.clientHeight || 340;
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const width = canvas.width / window.devicePixelRatio;
-    const height = canvas.height / window.devicePixelRatio;
+    // Reset particles on empty or when precipitate disappears/changes
+    const pptKey = outcome.precipitate.present
+      ? `${outcome.precipitate.color}|${outcome.precipitate.type}|${outcome.precipitate.details}`
+      : '';
 
-    // Reset particles on empty
     if (fillLevel === 0) {
       bubbles.current = [];
       precipitateParticles.current = [];
+      lastPptKey.current = '';
+    } else if (!outcome.precipitate.present) {
+      precipitateParticles.current = [];
+      lastPptKey.current = '';
+    } else if (pptKey !== lastPptKey.current) {
+      precipitateParticles.current = [];
+      lastPptKey.current = pptKey;
     }
 
-    // Initialize precipitate particles if present and not already created
+    // Initialize precipitate particles if present and freshly triggered
     if (outcome.precipitate.present && precipitateParticles.current.length === 0 && fillLevel > 0) {
-      const particleCount = outcome.precipitate.type === 'gelatinous' ? 120 : 60;
+      const particleCount = outcome.precipitate.type === 'gelatinous' ? 120 : 70;
       const liquidBottom = height - 20;
       const liquidHeight = (fillLevel / 100) * (height - 50);
       const liquidTop = liquidBottom - liquidHeight;
 
       for (let i = 0; i < particleCount; i++) {
-        // Distribute randomly in liquid
         const px = 15 + Math.random() * (width - 30);
-        // Slowly settle to the bottom 15px
         const py = liquidTop + Math.random() * liquidHeight;
         const targetY = liquidBottom - Math.random() * 15;
         
