@@ -112,28 +112,51 @@ export const VesselRenderer: React.FC<VesselRendererProps> = ({
         ctx.restore();
       }
 
-      // 2. Draw Glassware Container Outline
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+      // 2. Draw Glassware Container Outline & Graduations
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
       ctx.lineWidth = 2.5;
 
       if (type === 'test_tube') {
-        // Draw test tube shape
         ctx.beginPath();
-        ctx.moveTo(10, 10);
+        ctx.moveTo(10, 12);
         ctx.lineTo(10, height - 25);
         ctx.arc(width / 2, height - 25, width / 2 - 10, Math.PI, 0, true);
-        ctx.lineTo(width - 10, 10);
+        ctx.lineTo(width - 10, 12);
+        ctx.stroke();
+
+        // Lip rim
+        ctx.beginPath();
+        ctx.moveTo(6, 12);
+        ctx.lineTo(14, 12);
+        ctx.moveTo(width - 14, 12);
+        ctx.lineTo(width - 6, 12);
         ctx.stroke();
       } else if (type === 'beaker') {
-        // Draw beaker shape
         ctx.beginPath();
-        ctx.moveTo(10, 10);
+        ctx.moveTo(6, 10);
+        ctx.lineTo(10, 14);
         ctx.lineTo(10, height - 10);
         ctx.lineTo(width - 10, height - 10);
-        ctx.lineTo(width - 10, 10);
+        ctx.lineTo(width - 10, 14);
+        ctx.lineTo(width - 6, 10);
         ctx.stroke();
+
+        // Graduation ticks
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+        ctx.fillStyle = 'rgba(203, 213, 225, 0.45)';
+        ctx.lineWidth = 1;
+        ctx.font = '8px "Fira Code", monospace';
+        [20, 40, 60, 80].forEach((mark, i) => {
+          const ty = height - 10 - (mark / 100) * (height - 30);
+          ctx.beginPath();
+          ctx.moveTo(16, ty);
+          ctx.lineTo(i % 2 === 0 ? 28 : 22, ty);
+          ctx.stroke();
+          if (i % 2 === 0) {
+            ctx.fillText(`${mark * 2.5}mL`, 31, ty + 3);
+          }
+        });
       } else if (type === 'burette') {
-        // Draw thin burette
         ctx.beginPath();
         ctx.moveTo(width / 2 - 8, 5);
         ctx.lineTo(width / 2 - 8, height - 30);
@@ -142,6 +165,20 @@ export const VesselRenderer: React.FC<VesselRendererProps> = ({
         ctx.lineTo(width / 2 + 8, height - 30);
         ctx.lineTo(width / 2 + 8, 5);
         ctx.stroke();
+
+        // Stopcock bar
+        ctx.fillStyle = '#06b6d4';
+        ctx.fillRect(width / 2 - 14, height - 26, 28, 4);
+
+        // Burette ticks
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+        ctx.lineWidth = 1;
+        for (let t = 20; t < height - 40; t += 14) {
+          ctx.beginPath();
+          ctx.moveTo(width / 2 - 8, t);
+          ctx.lineTo(width / 2 - 2, t);
+          ctx.stroke();
+        }
       }
 
       // 3. Draw Liquid
@@ -190,6 +227,25 @@ export const VesselRenderer: React.FC<VesselRendererProps> = ({
         ctx.lineTo(width, bottomY);
         ctx.closePath();
         ctx.fill();
+
+        // Bright meniscus surface highlight
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(10, topY);
+        ctx.bezierCurveTo(width / 4, topY + 2, (3 * width) / 4, topY + 2, width - 10, topY);
+        ctx.stroke();
+
+        // Animated glass stirring rod
+        if (isStirring && type !== 'burette') {
+          const rodOffset = Math.sin(Date.now() * 0.015) * 14;
+          ctx.strokeStyle = 'rgba(226, 232, 240, 0.65)';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(width / 2 + rodOffset * 0.5, 4);
+          ctx.lineTo(width / 2 - rodOffset, bottomY - 12);
+          ctx.stroke();
+        }
 
         // 4. Gas Bubbles Animation
         if (outcome.gas.present) {
