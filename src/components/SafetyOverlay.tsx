@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { AlertOctagon, ShieldAlert, RotateCcw, Play } from 'lucide-react';
 import type { SafetyReport } from '../services/safetyClassifier';
 
@@ -6,13 +6,24 @@ interface SafetyOverlayProps {
   report: SafetyReport;
   onDismiss: () => void;
   onReset: () => void;
+  hasPendingAction?: boolean;
 }
 
 export const SafetyOverlay: React.FC<SafetyOverlayProps> = ({
   report,
   onDismiss,
-  onReset
+  onReset,
+  hasPendingAction = false
 }) => {
+  useEffect(() => {
+    if (report.dangerLevel === 'none') return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onDismiss();
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [report.dangerLevel, onDismiss]);
+
   if (report.dangerLevel === 'none') return null;
 
   const isHighDanger = report.dangerLevel === 'high';
@@ -20,6 +31,9 @@ export const SafetyOverlay: React.FC<SafetyOverlayProps> = ({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="safety-overlay-title"
       style={{
         position: 'fixed',
         top: 0,
@@ -78,7 +92,7 @@ export const SafetyOverlay: React.FC<SafetyOverlayProps> = ({
             >
               {report.dangerLevel} Hazard Warning
             </span>
-            <h3 style={{ fontSize: '18px', fontWeight: 'bold', color: '#f1f5f9', marginTop: '2px' }}>
+            <h3 id="safety-overlay-title" style={{ fontSize: '18px', fontWeight: 'bold', color: '#f1f5f9', marginTop: '2px' }}>
               {report.hazardTitle || 'Dangerous Chemical Combination'}
             </h3>
           </div>
@@ -133,7 +147,7 @@ export const SafetyOverlay: React.FC<SafetyOverlayProps> = ({
             onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(239, 68, 68, 0.12)'}
             onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(239, 68, 68, 0.05)'}
           >
-            <Play size={16} /> Force Simulation (Danger)
+            <Play size={16} /> {hasPendingAction ? 'Proceed in Simulation' : 'Continue Safely'}
           </button>
         </div>
       </div>

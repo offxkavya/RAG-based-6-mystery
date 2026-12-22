@@ -45,8 +45,15 @@ export const App: React.FC = () => {
   const [actionLogs, setActionLogs] = useState<string[]>([]);
   const [observedStates, setObservedStates] = useState<ReactionOutcome[]>([]);
 
-  // Safety overlay
+  // Safety overlay & pending action
   const [safetyReport, setSafetyReport] = useState<SafetyReport>({ isSafe: true, dangerLevel: 'none' });
+  const [pendingAction, setPendingAction] = useState<{
+    chemicals: string[];
+    actions: string[];
+    label: string;
+    fillDelta: number;
+    pourColor: string;
+  } | null>(null);
 
   // Quiz student mastery (BKT)
   const [mastery, setMastery] = useState<StudentMastery>(() => getInitialMastery());
@@ -181,6 +188,44 @@ export const App: React.FC = () => {
     setObservedStates(prev => [...prev, currentOutcome]);
   };
 
+  const commitChemicalAddition = (
+    prospectiveChemicals: string[],
+    prospectiveActions: string[],
+    label: string,
+    fillDelta: number,
+    pourColor: string
+  ) => {
+    const currentTemp = vesselTemperature;
+    const currentVol = titrateVolume;
+
+    setPouringColor(pourColor);
+    setIsPouring(true);
+
+    if (pourTimeoutRef.current) {
+      clearTimeout(pourTimeoutRef.current);
+    }
+
+    pourTimeoutRef.current = window.setTimeout(() => {
+      setIsPouring(false);
+      setPouringColor('');
+      setVesselChemicals(prospectiveChemicals);
+      setActionHistory(prospectiveActions);
+      setFillLevel(prev => Math.min(90, prev + fillDelta));
+
+      logAction(label, prospectiveChemicals, currentTemp, prospectiveActions, currentVol);
+
+      const finalResult = evaluateReaction(prospectiveChemicals, currentTemp, prospectiveActions, currentVol);
+      if (finalResult.identifiedIon && finalResult.identifiedIon !== lastCelebratedIonRef.current) {
+        lastCelebratedIonRef.current = finalResult.identifiedIon;
+        confetti({
+          particleCount: 100,
+          spread: 70,
+          origin: { y: 0.6 }
+        });
+      }
+    }, 650);
+  };
+
   const handleAddChemical = () => {
     if (!selectedChemicalId || isPouring) return;
     const chem = CHEMICAL_DATABASE[selectedChemicalId];
@@ -193,52 +238,24 @@ export const App: React.FC = () => {
       prospectiveActions.push('excess_reagent');
     }
 
+    const excessStr = useExcess ? ' in excess' : '';
+    const label = `Added ${chem.name} [${chem.formula}]${excessStr} to the ${vesselType.replace('_', ' ')}.`;
+    const fillDelta = chem.state === 'solid' ? 5 : 20;
+
     const safety = evaluateSafety(prospectiveChemicals, prospectiveActions);
     if (!safety.isSafe) {
+      setPendingAction({
+        chemicals: prospectiveChemicals,
+        actions: prospectiveActions,
+        label,
+        fillDelta,
+        pourColor: chem.color
+      });
       setSafetyReport(safety);
       return;
     }
 
-    const excessSnapshot = useExcess;
-    const currentTemp = vesselTemperature;
-    const currentVol = titrateVolume;
-    const currentVessel = vesselType;
-
-    // Set pouring visual details
-    setPouringColor(chem.color);
-    setIsPouring(true);
-
-    if (pourTimeoutRef.current) {
-      clearTimeout(pourTimeoutRef.current);
-    }
-
-    pourTimeoutRef.current = window.setTimeout(() => {
-      setIsPouring(false);
-      setPouringColor('');
-      setVesselChemicals(prospectiveChemicals);
-      setActionHistory(prospectiveActions);
-      setFillLevel(prev => Math.min(90, prev + (chem.state === 'solid' ? 5 : 20)));
-      
-      const excessStr = excessSnapshot ? ' in excess' : '';
-      logAction(
-        `Added ${chem.name} [${chem.formula}]${excessStr} to the ${currentVessel.replace('_', ' ')}.`,
-        prospectiveChemicals,
-        currentTemp,
-        prospectiveActions,
-        currentVol
-      );
-
-      // Celebrate newly identified ion once with confetti
-      const finalResult = evaluateReaction(prospectiveChemicals, currentTemp, prospectiveActions, currentVol);
-      if (finalResult.identifiedIon && finalResult.identifiedIon !== lastCelebratedIonRef.current) {
-        lastCelebratedIonRef.current = finalResult.identifiedIon;
-        confetti({
-          particleCount: 100,
-          spread: 70,
-          origin: { y: 0.6 }
-        });
-      }
-    }, 650);
+    commitChemicalAddition(prospectiveChemicals, prospectiveActions, label, fillDelta, chem.color);
   };
 
   const handleHeatToggle = () => {
@@ -299,6 +316,7 @@ export const App: React.FC = () => {
     setIsTitrating(false);
     setTitrateVolume(0);
     lastCelebratedIonRef.current = undefined;
+    setPendingAction(null);
     setSafetyReport({ isSafe: true, dangerLevel: 'none' });
   };
 
@@ -555,7 +573,21 @@ export const App: React.FC = () => {
       {/* Safety Overlay Dialog */}
       <SafetyOverlay
         report={safetyReport}
-        onDismiss={() => setSafetyReport({ isSafe: true, dangerLevel: 'none' })}
+        hasPendingAction={pendingAction !== null}
+        onDismiss={() => {
+          const action = pendingAction;
+          setPendingAction(null);
+          setSafetyReport({ isSafe: true, dangerLevel: 'none' });
+          if (action) {
+            commitChemicalAddition(
+              action.chemicals,
+              action.actions,
+              `${action.label} (Safety warning acknowledged)`,
+              action.fillDelta,
+              action.pourColor
+            );
+          }
+        }}
         onReset={handleReset}
       />
     </div>
