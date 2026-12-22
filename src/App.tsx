@@ -56,17 +56,19 @@ export const App: React.FC = () => {
   const [titrationRate, setTitrationRate] = useState(2); // drops per sec
   const [titrateVolume, setTitrateVolume] = useState(0); // ml added from burette
   const titrationIntervalRef = useRef<number | null>(null);
+  const pourTimeoutRef = useRef<number | null>(null);
+  const lastCelebratedIonRef = useRef<string | undefined>(undefined);
 
   // Reaction outcome calculation
   const [reactionOutcome, setReactionOutcome] = useState<ReactionOutcome>(() => 
-    evaluateReaction([], 25, [])
+    evaluateReaction([], 25, [], 0)
   );
 
   // Run reaction engine whenever vessel state changes
   useEffect(() => {
-    const outcome = evaluateReaction(vesselChemicals, vesselTemperature, actionHistory);
+    const outcome = evaluateReaction(vesselChemicals, vesselTemperature, actionHistory, titrateVolume);
     setReactionOutcome(outcome);
-  }, [vesselChemicals, vesselTemperature, actionHistory]);
+  }, [vesselChemicals, vesselTemperature, actionHistory, titrateVolume]);
 
   // Slowly heat or cool the vessel
   useEffect(() => {
@@ -135,22 +137,29 @@ export const App: React.FC = () => {
     };
   }, [isTitrating, titrationRate, actionHistory]);
 
-  const logAction = (msg: string) => {
+  const logAction = (
+    msg: string,
+    chems: string[] = vesselChemicals,
+    temp: number = vesselTemperature,
+    actions: string[] = actionHistory,
+    vol: number = titrateVolume
+  ) => {
     setActionLogs(prev => [...prev, msg]);
-    // Evaluate outcome to log observations
-    const currentOutcome = evaluateReaction(vesselChemicals, vesselTemperature, actionHistory);
+    const currentOutcome = evaluateReaction(chems, temp, actions, vol);
     setObservedStates(prev => [...prev, currentOutcome]);
   };
 
   const handleAddChemical = () => {
-    if (!selectedChemicalId) return;
+    if (!selectedChemicalId || isPouring) return;
     const chem = CHEMICAL_DATABASE[selectedChemicalId];
     if (!chem) return;
 
     // Safety check first
     const prospectiveChemicals = [...vesselChemicals, selectedChemicalId];
     const prospectiveActions = [...actionHistory, 'add'];
-    if (useExcess) prospectiveActions.push('excess_reagent');
+    if (useExcess && !prospectiveActions.includes('excess_reagent')) {
+      prospectiveActions.push('excess_reagent');
+    }
 
     const safety = evaluateSafety(prospectiveChemicals, prospectiveActions);
     if (!safety.isSafe) {
@@ -158,38 +167,46 @@ export const App: React.FC = () => {
       return;
     }
 
+    const excessSnapshot = useExcess;
+    const currentTemp = vesselTemperature;
+    const currentVol = titrateVolume;
+    const currentVessel = vesselType;
+
     // Set pouring visual details
     setPouringColor(chem.color);
     setIsPouring(true);
 
-    setTimeout(() => {
+    if (pourTimeoutRef.current) {
+      clearTimeout(pourTimeoutRef.current);
+    }
+
+    pourTimeoutRef.current = window.setTimeout(() => {
       setIsPouring(false);
-      
-      // Update vessel state
-      setVesselChemicals(prev => {
-        const next = [...prev, selectedChemicalId];
-        return next;
-      });
-
-      if (useExcess && !actionHistory.includes('excess_reagent')) {
-        setActionHistory(prev => [...prev, 'excess_reagent']);
-      }
-
+      setPouringColor('');
+      setVesselChemicals(prospectiveChemicals);
+      setActionHistory(prospectiveActions);
       setFillLevel(prev => Math.min(90, prev + (chem.state === 'solid' ? 5 : 20)));
       
-      const excessStr = useExcess ? ' in excess' : '';
-      logAction(`Added ${chem.name} [${chem.formula}]${excessStr} to the ${vesselType.replace('_', ' ')}.`);
+      const excessStr = excessSnapshot ? ' in excess' : '';
+      logAction(
+        `Added ${chem.name} [${chem.formula}]${excessStr} to the ${currentVessel.replace('_', ' ')}.`,
+        prospectiveChemicals,
+        currentTemp,
+        prospectiveActions,
+        currentVol
+      );
 
-      // Celebrate positive confirmation with confetti!
-      const finalResult = evaluateReaction(prospectiveChemicals, vesselTemperature, prospectiveActions);
-      if (finalResult.identifiedIon) {
+      // Celebrate newly identified ion once with confetti
+      const finalResult = evaluateReaction(prospectiveChemicals, currentTemp, prospectiveActions, currentVol);
+      if (finalResult.identifiedIon && finalResult.identifiedIon !== lastCelebratedIonRef.current) {
+        lastCelebratedIonRef.current = finalResult.identifiedIon;
         confetti({
           particleCount: 100,
           spread: 70,
           origin: { y: 0.6 }
         });
       }
-    }, 800); // 800ms pouring visual delay
+    }, 650);
   };
 
   const handleHeatToggle = () => {
@@ -197,18 +214,20 @@ export const App: React.FC = () => {
     setIsHeating(nextHeating);
     
     if (nextHeating) {
-      setActionHistory(prev => [...prev, 'heat']);
-      logAction(`Heated the vessel using Bunsen burner.`);
+      const nextActions = actionHistory.includes('heat') ? actionHistory : [...actionHistory, 'heat'];
+      setActionHistory(nextActions);
+      logAction('Heated the vessel using Bunsen burner.', vesselChemicals, Math.max(vesselTemperature, 60), nextActions, titrateVolume);
     } else {
-      logAction(`Extinguished Bunsen burner.`);
+      logAction('Extinguished Bunsen burner.', vesselChemicals, vesselTemperature, actionHistory, titrateVolume);
     }
   };
 
   const handleStir = () => {
     if (fillLevel === 0) return;
     setIsStirring(true);
-    setActionHistory(prev => [...prev, 'stir']);
-    logAction(`Stirred the mixture with glass rod.`);
+    const nextActions = actionHistory.includes('stir') ? actionHistory : [...actionHistory, 'stir'];
+    setActionHistory(nextActions);
+    logAction('Stirred the mixture with glass rod.', vesselChemicals, vesselTemperature, nextActions, titrateVolume);
 
     setTimeout(() => {
       setIsStirring(false);
@@ -218,40 +237,51 @@ export const App: React.FC = () => {
   const handleFilter = () => {
     if (fillLevel === 0) return;
     
-    setActionHistory(prev => [...prev, 'filter']);
+    const nextActions = actionHistory.includes('filter') ? actionHistory : [...actionHistory, 'filter'];
+    setActionHistory(nextActions);
     
     if (reactionOutcome.precipitate.present) {
-      // Remove liquid, keep ppt
       setFillLevel(15); 
-      logAction(`Filtered the mixture: Collected the precipitate residue.`);
+      logAction('Filtered the mixture: Collected the precipitate residue.', vesselChemicals, vesselTemperature, nextActions, titrateVolume);
     } else {
       setFillLevel(0);
       setVesselChemicals([]);
-      logAction(`Filtered the mixture: No precipitate retained on filter paper.`);
+      logAction('Filtered the mixture: No precipitate retained on filter paper.', [], vesselTemperature, nextActions, 0);
     }
   };
 
-  const handleReset = () => {
+  const clearVesselState = () => {
+    if (pourTimeoutRef.current) {
+      clearTimeout(pourTimeoutRef.current);
+      pourTimeoutRef.current = null;
+    }
     setVesselChemicals([]);
     setVesselTemperature(25);
     setActionHistory([]);
     setFillLevel(0);
     setIsHeating(false);
     setIsStirring(false);
+    setIsPouring(false);
+    setPouringColor('');
     setUseExcess(false);
     setIsTitrating(false);
     setTitrateVolume(0);
+    lastCelebratedIonRef.current = undefined;
     setSafetyReport({ isSafe: true, dangerLevel: 'none' });
-    logAction(`Cleaned and washed the glassware.`);
+  };
+
+  const handleReset = () => {
+    clearVesselState();
+    logAction('Cleaned and washed the glassware.', [], 25, [], 0);
   };
 
   const handlePresetLoad = (presetName: string, chemicals: string[], type: 'test_tube' | 'beaker' | 'burette', fill: number, actions: string[] = []) => {
-    handleReset();
+    clearVesselState();
     setVesselType(type);
     setVesselChemicals(chemicals);
     setFillLevel(fill);
     setActionHistory(actions);
-    logAction(`Loaded Experiment Preset: ${presetName}.`);
+    logAction(`Loaded Experiment Preset: ${presetName}.`, chemicals, 25, actions, 0);
   };
 
   return (
