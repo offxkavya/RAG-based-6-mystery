@@ -354,42 +354,53 @@ export const App: React.FC = () => {
           background: 'rgba(5, 7, 18, 0.2)'
         }}
       >
+        {/* Lab Header Strip */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', gap: '12px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <div style={{ width: '32px', height: '32px', borderRadius: '10px', background: 'linear-gradient(135deg, var(--primary), var(--secondary))', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px var(--primary-glow)' }}>
+              <FlaskConical size={18} color="#ffffff" />
+            </div>
+            <div>
+              <h1 style={{ fontSize: '15px', fontWeight: 700, color: '#f8fafc', letterSpacing: '0.2px', lineHeight: 1.2 }}>
+                ChemLab AI — Class XII Virtual Bench
+              </h1>
+              <span style={{ fontSize: '10.5px', color: '#94a3b8' }}>
+                CBSE / ISC Practical Simulator · RAG Tutor · Adaptive Viva
+              </span>
+            </div>
+          </div>
+          <span style={{ fontSize: '10.5px', padding: '4px 10px', borderRadius: '999px', background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.3)', color: 'var(--safe)', fontWeight: 600 }}>
+            {vesselChemicals.length === 0 ? 'Vessel Ready' : `${Array.from(new Set(vesselChemicals)).length} Reagents Active`}
+          </span>
+        </div>
+
         {/* Preset Experiments Bar */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '20px' }}>
-          <span style={{ fontSize: '11px', fontWeight: 'bold', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '1px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '14px' }}>
+          <span style={{ fontSize: '10.5px', fontWeight: 'bold', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '1px' }}>
             Class 12 Syllabus Demo Presets:
           </span>
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-            <button
-              onClick={() => handlePresetLoad('Lead Cation Test', ['pb_no3_2'], 'test_tube', 20)}
-              style={{ fontSize: '11px', padding: '6px 12px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--glass-border)', color: '#cbd5e1' }}
-            >
-              Pb²⁺ Salt (Lead)
-            </button>
-            <button
-              onClick={() => handlePresetLoad('Copper Cation Test', ['cu_so4'], 'test_tube', 20)}
-              style={{ fontSize: '11px', padding: '6px 12px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--glass-border)', color: '#cbd5e1' }}
-            >
-              Cu²⁺ Salt (Copper)
-            </button>
-            <button
-              onClick={() => handlePresetLoad('KMnO₄ Titration Set', ['fe_so4_aq', 'dil_h2so4'], 'beaker', 30)}
-              style={{ fontSize: '11px', padding: '6px 12px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--glass-border)', color: '#cbd5e1' }}
-            >
-              Redox Titration
-            </button>
-            <button
-              onClick={() => handlePresetLoad('Brown Ring Test', ['k_no3', 'fe_so4_aq'], 'test_tube', 40)}
-              style={{ fontSize: '11px', padding: '6px 12px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--glass-border)', color: '#cbd5e1' }}
-            >
-              Nitrate Brown Ring
-            </button>
-            <button
-              onClick={() => handlePresetLoad('Protein Biuret', ['egg_albumin'], 'test_tube', 20)}
-              style={{ fontSize: '11px', padding: '6px 12px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--glass-border)', color: '#cbd5e1' }}
-            >
-              Biuret Protein Test
-            </button>
+          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+            {[
+              { label: 'Pb²⁺ (Lead)', name: 'Lead Cation Test', chems: ['pb_no3_2'], vessel: 'test_tube' as const, fill: 20, actions: [] },
+              { label: 'Cu²⁺ (Copper)', name: 'Copper Cation Test', chems: ['cu_so4'], vessel: 'test_tube' as const, fill: 20, actions: [] },
+              { label: 'Ni²⁺ DMG', name: 'Nickel DMG Test', chems: ['ni_so4', 'nh4_oh'], vessel: 'test_tube' as const, fill: 40, actions: [] },
+              { label: 'Al³⁺ Lake', name: 'Aluminum Lake Test', chems: ['al_cl3', 'blue_litmus'], vessel: 'test_tube' as const, fill: 40, actions: [] },
+              { label: 'NO₃⁻ Brown Ring', name: 'Brown Ring Test', chems: ['k_no3', 'fe_so4_aq'], vessel: 'test_tube' as const, fill: 40, actions: [] },
+              { label: 'KMnO₄ / Mohr', name: 'KMnO₄ vs Mohr\'s Salt Titration', chems: ['fe_so4_aq', 'dil_h2so4'], vessel: 'beaker' as const, fill: 30, actions: [] },
+              { label: 'KMnO₄ / Oxalic', name: 'KMnO₄ vs Oxalic Acid Titration', chems: ['oxalic_acid', 'dil_h2so4'], vessel: 'beaker' as const, fill: 30, actions: [] },
+              { label: 'Biuret Protein', name: 'Protein Biuret Test', chems: ['egg_albumin', 'na_oh'], vessel: 'test_tube' as const, fill: 35, actions: [] },
+              { label: 'Fehling Sugar', name: 'Fehling\'s Reducing Sugar Test', chems: ['glucose_sol', 'cu_so4', 'na_oh'], vessel: 'test_tube' as const, fill: 50, actions: [] },
+              { label: 'Phenol FeCl₃', name: 'Phenol Neutral FeCl₃ Test', chems: ['phenol_pure'], vessel: 'test_tube' as const, fill: 20, actions: [] }
+            ].map(preset => (
+              <button
+                key={preset.label}
+                onClick={() => handlePresetLoad(preset.name, preset.chems, preset.vessel, preset.fill, preset.actions)}
+                className="preset-btn"
+                style={{ fontSize: '11px', padding: '5px 10px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--glass-border)', color: '#cbd5e1', borderRadius: '999px' }}
+              >
+                {preset.label}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -431,7 +442,7 @@ export const App: React.FC = () => {
           }}
         >
           {/* Glassware slots */}
-          <div style={{ width: '160px', height: '340px', position: 'relative' }}>
+          <div style={{ width: '160px', height: '300px', position: 'relative' }}>
             <VesselRenderer
               type={vesselType}
               outcome={reactionOutcome}
@@ -443,6 +454,47 @@ export const App: React.FC = () => {
               pouringColor={pouringColor}
             />
           </div>
+
+          {/* Active vessel contents chips */}
+          {vesselChemicals.length > 0 && (
+            <div
+              style={{
+                position: 'absolute',
+                top: '12px',
+                left: '12px',
+                right: '12px',
+                display: 'flex',
+                gap: '6px',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                pointerEvents: 'none'
+              }}
+            >
+              <span style={{ fontSize: '9.5px', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.8px', fontWeight: 700 }}>
+                In Vessel:
+              </span>
+              {Array.from(new Set(vesselChemicals)).map(id => {
+                const chem = CHEMICAL_DATABASE[id];
+                if (!chem) return null;
+                return (
+                  <span
+                    key={id}
+                    style={{
+                      fontSize: '10px',
+                      fontFamily: 'Fira Code',
+                      padding: '2px 8px',
+                      borderRadius: '999px',
+                      background: 'rgba(15, 23, 42, 0.85)',
+                      border: '1px solid rgba(255,255,255,0.12)',
+                      color: '#e2e8f0'
+                    }}
+                  >
+                    {chem.formula}
+                  </span>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Reaction Inference Card */}
