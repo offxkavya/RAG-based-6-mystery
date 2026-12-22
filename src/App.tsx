@@ -86,56 +86,88 @@ export const App: React.FC = () => {
   }, [isHeating]);
 
   // Handle Titration dripping loop
+  const vesselChemicalsRef = useRef<string[]>(vesselChemicals);
+  const vesselTempRef = useRef<number>(vesselTemperature);
+  const actionHistoryRef = useRef<string[]>(actionHistory);
+  useEffect(() => {
+    vesselChemicalsRef.current = vesselChemicals;
+  }, [vesselChemicals]);
+  useEffect(() => {
+    vesselTempRef.current = vesselTemperature;
+  }, [vesselTemperature]);
+  useEffect(() => {
+    actionHistoryRef.current = actionHistory;
+  }, [actionHistory]);
+
   useEffect(() => {
     if (isTitrating) {
       const intervalMs = 1000 / titrationRate;
       titrationIntervalRef.current = window.setInterval(() => {
-        // Drip KMnO4 into beaker containing Fe2+/oxalate
-        // Simulating 0.2ml per drop
         setTitrateVolume(prev => {
-          const nextVol = Math.min(25, prev + 0.2);
-          
-          // Add KMnO4 to vessel chemicals if not already in excess
-          setVesselChemicals(prevChems => {
-            const nextChems = [...prevChems];
-            
-            // Add KMnO4 drop
-            nextChems.push('k_mn_o4_aq');
-            
-            // Check for safety warning
-            const safety = evaluateSafety(nextChems, [...actionHistory, 'add']);
-            if (!safety.isSafe) {
-              setIsTitrating(false);
-              setSafetyReport(safety);
-              return prevChems; // cancel addition
-            }
+          if (prev >= 25) {
+            setIsTitrating(false);
+            return 25;
+          }
 
-            // Fill beaker liquid level slowly
-            setFillLevel(f => Math.min(95, f + 0.4));
-            return nextChems;
-          });
+          const nextVol = Math.min(25, Number((prev + 0.2).toFixed(1)));
+          const currentChems = vesselChemicalsRef.current;
+          const nextChems = currentChems.includes('k_mn_o4_aq')
+            ? currentChems
+            : [...currentChems, 'k_mn_o4_aq'];
 
-          // Log action occasionally
-          if (Math.round(nextVol) % 5 === 0 && Math.round(nextVol) !== Math.round(prev)) {
-            logAction(`Titrated: Added ${Math.round(nextVol)}ml of Potassium Permanganate (KMnO4) from burette.`);
+          const safety = evaluateSafety(nextChems, [...actionHistoryRef.current, 'add']);
+          if (!safety.isSafe) {
+            setIsTitrating(false);
+            setSafetyReport(safety);
+            return prev;
+          }
+
+          if (!currentChems.includes('k_mn_o4_aq')) {
+            setVesselChemicals(nextChems);
+          }
+
+          setFillLevel(f => Math.min(95, f + 0.35));
+
+          const crossedEndpoint = prev < 10 && nextVol >= 10;
+          const crossedFiveMl = Math.floor(nextVol / 5) > Math.floor(prev / 5);
+
+          if (crossedEndpoint) {
+            logAction(
+              `Titration Endpoint: Permanent pale pink tint at ${nextVol.toFixed(1)} mL of KMnO4.`,
+              nextChems,
+              vesselTempRef.current,
+              actionHistoryRef.current,
+              nextVol
+            );
+          } else if (crossedFiveMl) {
+            logAction(
+              `Titrated: Added ${nextVol.toFixed(1)} mL of Potassium Permanganate (KMnO4) from burette.`,
+              nextChems,
+              vesselTempRef.current,
+              actionHistoryRef.current,
+              nextVol
+            );
+          }
+
+          if (nextVol >= 25) {
+            setIsTitrating(false);
           }
 
           return nextVol;
         });
-
       }, intervalMs);
-    } else {
-      if (titrationIntervalRef.current) {
-        clearInterval(titrationIntervalRef.current);
-      }
+    } else if (titrationIntervalRef.current) {
+      clearInterval(titrationIntervalRef.current);
+      titrationIntervalRef.current = null;
     }
 
     return () => {
       if (titrationIntervalRef.current) {
         clearInterval(titrationIntervalRef.current);
+        titrationIntervalRef.current = null;
       }
     };
-  }, [isTitrating, titrationRate, actionHistory]);
+  }, [isTitrating, titrationRate]);
 
   const logAction = (
     msg: string,
