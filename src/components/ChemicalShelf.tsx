@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { CHEMICAL_DATABASE } from '../services/chemicalDb';
-import { FlaskConical, Beaker, ShieldAlert } from 'lucide-react';
+import { FlaskConical, Beaker, ShieldAlert, Search, X } from 'lucide-react';
 
 interface ChemicalShelfProps {
   onSelectChemical: (chemId: string) => void;
@@ -14,6 +14,7 @@ export const ChemicalShelf: React.FC<ChemicalShelfProps> = ({
   selectedChemicalId
 }) => {
   const [activeCategory, setActiveCategory] = useState<CategoryType>('all');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const categories: { label: string; value: CategoryType }[] = [
     { label: 'All Chemicals', value: 'all' },
@@ -24,15 +25,25 @@ export const ChemicalShelf: React.FC<ChemicalShelfProps> = ({
     { label: 'Organic', value: 'organic' }
   ];
 
-  // Filter chemicals
+  // Filter chemicals by category and live search query
+  const normalizedSearch = searchQuery.trim().toLowerCase();
   const filteredChemicals = Object.values(CHEMICAL_DATABASE).filter(chem => {
-    if (activeCategory === 'all') return true;
-    if (activeCategory === 'cation_salt') return chem.category === 'cation_salt';
-    if (activeCategory === 'anion_salt') return chem.category === 'anion_salt';
-    if (activeCategory === 'acid_base') return chem.category === 'acid' || chem.category === 'base';
-    if (activeCategory === 'reagent_indicator') return chem.category === 'reagent' || chem.category === 'indicator';
-    if (activeCategory === 'organic') return chem.category === 'organic';
-    return true;
+    const matchesCategory =
+      activeCategory === 'all' ||
+      (activeCategory === 'cation_salt' && chem.category === 'cation_salt') ||
+      (activeCategory === 'anion_salt' && chem.category === 'anion_salt') ||
+      (activeCategory === 'acid_base' && (chem.category === 'acid' || chem.category === 'base')) ||
+      (activeCategory === 'reagent_indicator' && (chem.category === 'reagent' || chem.category === 'indicator')) ||
+      (activeCategory === 'organic' && chem.category === 'organic');
+
+    if (!matchesCategory) return false;
+    if (!normalizedSearch) return true;
+
+    return (
+      chem.name.toLowerCase().includes(normalizedSearch) ||
+      chem.formula.toLowerCase().includes(normalizedSearch) ||
+      chem.synonyms.some(s => s.toLowerCase().includes(normalizedSearch))
+    );
   });
 
   return (
@@ -47,9 +58,37 @@ export const ChemicalShelf: React.FC<ChemicalShelfProps> = ({
         overflow: 'hidden'
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
-        <FlaskConical size={22} className="glow-text-primary" style={{ color: 'var(--primary)' }} />
-        <h2 style={{ fontSize: '18px', fontWeight: 'bold', letterSpacing: '0.5px' }}>Reagent Shelf</h2>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <FlaskConical size={22} className="glow-text-primary" style={{ color: 'var(--primary)' }} />
+          <h2 style={{ fontSize: '18px', fontWeight: 'bold', letterSpacing: '0.5px' }}>Reagent Shelf</h2>
+        </div>
+        <span style={{ fontSize: '10px', color: '#64748b', fontWeight: 600 }}>
+          {filteredChemicals.length}
+        </span>
+      </div>
+
+      {/* Search Box */}
+      <div style={{ position: 'relative', marginBottom: '10px' }}>
+        <Search size={13} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#64748b', pointerEvents: 'none' }} />
+        <input
+          type="text"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Search name, formula or alias..."
+          aria-label="Search reagents"
+          style={{ width: '100%', padding: '7px 28px 7px 30px', fontSize: '12px' }}
+        />
+        {searchQuery && (
+          <button
+            type="button"
+            onClick={() => setSearchQuery('')}
+            aria-label="Clear search"
+            style={{ position: 'absolute', right: '6px', top: '50%', transform: 'translateY(-50%)', padding: '2px', background: 'transparent', color: '#94a3b8' }}
+          >
+            <X size={12} />
+          </button>
+        )}
       </div>
 
       {/* Category Pills */}
@@ -93,12 +132,29 @@ export const ChemicalShelf: React.FC<ChemicalShelfProps> = ({
           paddingRight: '4px'
         }}
       >
-        {filteredChemicals.map(chem => {
+        {filteredChemicals.length === 0 ? (
+          <div style={{ textAlign: 'center', color: '#64748b', fontSize: '12px', padding: '24px 8px' }}>
+            No reagents match &ldquo;{searchQuery}&rdquo;.
+          </div>
+        ) : filteredChemicals.map(chem => {
           const isSelected = selectedChemicalId === chem.id;
+          const tooltip = chem.hazardsDescription
+            ? `${chem.description} — Caution: ${chem.hazardsDescription}`
+            : chem.description;
           return (
             <div
               key={chem.id}
+              role="button"
+              tabIndex={0}
+              title={tooltip}
+              aria-pressed={isSelected}
               onClick={() => onSelectChemical(chem.id)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onSelectChemical(chem.id);
+                }
+              }}
               style={{
                 padding: '10px 12px',
                 borderRadius: '12px',
@@ -157,12 +213,16 @@ export const ChemicalShelf: React.FC<ChemicalShelfProps> = ({
 
               {/* Hazard Icons */}
               {chem.safetyFlags.length > 0 && (
-                <div style={{ display: 'flex', gap: '2px' }}>
-                  {chem.safetyFlags.includes('toxic') && (
-                    <span title="Toxic Substance"><ShieldAlert size={12} style={{ color: 'var(--danger)' }} /></span>
+                <div style={{ display: 'flex', gap: '2px', flexShrink: 0 }}>
+                  {(chem.safetyFlags.includes('toxic') || chem.safetyFlags.includes('carcinogen')) && (
+                    <span title={chem.hazardsDescription || 'Toxic / Hazardous Substance'}>
+                      <ShieldAlert size={12} style={{ color: 'var(--danger)' }} />
+                    </span>
                   )}
-                  {chem.safetyFlags.includes('corrosive') && (
-                    <span title="Corrosive Substance"><ShieldAlert size={12} style={{ color: 'var(--warning)' }} /></span>
+                  {(chem.safetyFlags.includes('corrosive') || chem.safetyFlags.includes('flammable') || chem.safetyFlags.includes('oxidizer')) && (
+                    <span title={chem.hazardsDescription || 'Corrosive / Reactive Substance'}>
+                      <ShieldAlert size={12} style={{ color: 'var(--warning)' }} />
+                    </span>
                   )}
                 </div>
               )}
