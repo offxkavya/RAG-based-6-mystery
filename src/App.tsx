@@ -14,6 +14,7 @@ import { evaluateSafety } from './services/safetyClassifier';
 import type { SafetyReport } from './services/safetyClassifier';
 import { getInitialMastery } from './services/quizService';
 import type { StudentMastery } from './services/quizService';
+import type { ParseResult } from './services/nlpParser';
 
 import { FlaskConical, HelpCircle, FileText } from 'lucide-react';
 import confetti from 'canvas-confetti';
@@ -334,6 +335,74 @@ export const App: React.FC = () => {
     logAction(`Loaded Experiment Preset: ${presetName}.`, chemicals, 25, actions, 0);
   };
 
+  const handleAssistantCommand = (cmd: ParseResult): string => {
+    if (cmd.action === 'clear') {
+      handleReset();
+      return 'Cleaned and washed the active vessel.';
+    }
+    if (cmd.action === 'heat') {
+      if (!isHeating) handleHeatToggle();
+      return 'Bunsen burner ignited — heating the active vessel.';
+    }
+    if (cmd.action === 'stir') {
+      if (fillLevel === 0) return 'The vessel is empty. Add a reagent before stirring.';
+      handleStir();
+      return 'Stirred the mixture with a glass rod.';
+    }
+    if (cmd.action === 'filter') {
+      if (fillLevel === 0) return 'The vessel is empty. Nothing to filter.';
+      handleFilter();
+      return reactionOutcome.precipitate.present
+        ? 'Filtered the mixture and retained the precipitate residue.'
+        : 'Filtered the mixture — no precipitate retained.';
+    }
+    if (cmd.action === 'titrate') {
+      const setupChems = cmd.chemicals.length > 0 ? cmd.chemicals : ['fe_so4_aq', 'dil_h2so4'];
+      clearVesselState();
+      setVesselType('beaker');
+      setVesselChemicals(setupChems);
+      setFillLevel(30);
+      logAction('Configured redox titration setup via AI assistant.', setupChems, 25, [], 0);
+      setIsTitrating(true);
+      return 'Loaded the titration beaker and opened the KMnO4 stopcock. Watch for the faint permanent pale pink endpoint!';
+    }
+    if (cmd.action === 'add' && cmd.chemicals.length > 0) {
+      const mergedChems = Array.from(new Set([...vesselChemicals, ...cmd.chemicals]));
+      const nextActions = [...actionHistory, 'add'];
+      if (cmd.excess && !nextActions.includes('excess_reagent')) {
+        nextActions.push('excess_reagent');
+      }
+      const names = cmd.chemicals.map(id => CHEMICAL_DATABASE[id]?.name || id).join(', ');
+      const label = `AI Bench Command: Added ${names}${cmd.excess ? ' (in excess)' : ''}.`;
+      const fillDelta = Math.min(60, cmd.chemicals.length * 18);
+
+      const safety = evaluateSafety(mergedChems, nextActions);
+      if (!safety.isSafe) {
+        setPendingAction({
+          chemicals: mergedChems,
+          actions: nextActions,
+          label,
+          fillDelta,
+          pourColor: CHEMICAL_DATABASE[cmd.chemicals[cmd.chemicals.length - 1]]?.color || '#ffffff'
+        });
+        setSafetyReport(safety);
+        return `Safety pause: ${safety.hazardTitle || 'Hazardous combination detected'}. Review the safety dialog before proceeding.`;
+      }
+
+      setVesselChemicals(mergedChems);
+      setActionHistory(nextActions);
+      setFillLevel(prev => Math.min(90, prev + fillDelta));
+      logAction(label, mergedChems, vesselTemperature, nextActions, titrateVolume);
+      const outcome = evaluateReaction(mergedChems, vesselTemperature, nextActions, titrateVolume);
+      if (outcome.identifiedIon && outcome.identifiedIon !== lastCelebratedIonRef.current) {
+        lastCelebratedIonRef.current = outcome.identifiedIon;
+        confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+      }
+      return `${label} Observation: ${outcome.inference}`;
+    }
+    return 'Command recognized, but no matching reagent was specified.';
+  };
+
   return (
     <div className="app-container">
       {/* 1. LEFT PANEL: Chemical shelf */}
@@ -604,7 +673,7 @@ export const App: React.FC = () => {
 
         {/* Tab content wrapper */}
         <div style={{ flex: 1, overflow: 'hidden', padding: '16px' }}>
-          {activeTab === 'chat' && <AiAssistant />}
+          {activeTab === 'chat' && <AiAssistant onExecuteCommand={handleAssistantCommand} />}
           {activeTab === 'quiz' && (
             <QuizPanel mastery={mastery} onUpdateMastery={setMastery} />
           )}

@@ -1,27 +1,35 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { MessageSquare, Send, BookOpen, Key, AlertCircle } from 'lucide-react';
+import { MessageSquare, Send, BookOpen, Key, AlertCircle, Play } from 'lucide-react';
 import { searchKnowledgeBase, getLiveAiResponse } from '../services/ragService';
+import { parseNaturalLanguageInput } from '../services/nlpParser';
+import type { ParseResult } from '../services/nlpParser';
+import { CHEMICAL_DATABASE } from '../services/chemicalDb';
 
 interface Message {
   role: 'user' | 'assistant';
   content: string;
   citations?: string[];
   suggestions?: string[];
+  actionResult?: ParseResult;
+}
+
+interface AiAssistantProps {
+  onExecuteCommand?: (command: ParseResult) => string | void;
 }
 
 /**
- * AiAssistant chat interface container
+ * AiAssistant chat interface container with NLP lab action integration
  */
-export const AiAssistant: React.FC = () => {
+export const AiAssistant: React.FC<AiAssistantProps> = ({ onExecuteCommand }) => {
   const [messages, setMessages] = useState<Message[]>([
     {
       role: 'assistant',
-      content: 'Hello! I am your AI Chemistry Lab Assistant. Ask me anything about Class 12 chemistry practicals (e.g., salt analysis tests, redox titrations, kinetics clock reactions, organic group tests).',
+      content: 'Hello! I am your AI Chemistry Lab Assistant. Ask me any Class 12 practical question, or type a lab command like "test for lead", "brown ring test", or "heat the vessel".',
       suggestions: [
         'How do I test for Lead (Pb2+) ions?',
+        'Test for nickel',
         'Why do we heat oxalic acid in KMnO4 titration?',
-        'What is the brown ring test for Nitrates?',
-        'Explain the cherry-red nickel complex.'
+        'Brown ring test'
       ]
     }
   ]);
@@ -61,6 +69,35 @@ export const AiAssistant: React.FC = () => {
     setLoading(true);
 
     try {
+      // 1. Run NLP parser to detect lab commands or ambiguities
+      const parsed = parseNaturalLanguageInput(textToSend);
+
+      if (parsed.clarificationNeeded) {
+        setMessages(prev => [...prev, {
+          role: 'assistant',
+          content: parsed.clarificationNeeded || 'Could you clarify which chemical you mean?'
+        }]);
+        return;
+      }
+
+      if (parsed.queryType === 'action' && parsed.confidence >= 0.8 && onExecuteCommand) {
+        const feedback = onExecuteCommand(parsed);
+        const chemNames = parsed.chemicals
+          .map(id => CHEMICAL_DATABASE[id]?.name || id)
+          .join(', ');
+        const defaultReply = chemNames
+          ? `Executed **${parsed.action.toUpperCase()}** on the lab bench using: ${chemNames}.`
+          : `Executed **${parsed.action.toUpperCase()}** command on the lab bench.`;
+
+        setMessages(prev => [...prev, {
+          role: 'assistant',
+          content: (feedback || defaultReply).replace(/\*\*/g, ''),
+          actionResult: parsed,
+          suggestions: ['Explain this observation', 'Clean vessel']
+        }]);
+        return;
+      }
+
       let responseContent = '';
       let citations: string[] = [];
       let suggestions: string[] = [];
@@ -236,6 +273,29 @@ export const AiAssistant: React.FC = () => {
             >
               {msg.content}
             </div>
+
+            {/* NLP action pill */}
+            {msg.actionResult && (
+              <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', marginTop: '2px' }}>
+                <span
+                  style={{
+                    fontSize: '9.5px',
+                    color: 'var(--safe)',
+                    background: 'rgba(16, 185, 129, 0.1)',
+                    border: '1px solid rgba(16, 185, 129, 0.25)',
+                    padding: '2px 6px',
+                    borderRadius: '4px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    textTransform: 'uppercase',
+                    fontWeight: 600
+                  }}
+                >
+                  <Play size={9} /> Lab Action: {msg.actionResult.action}
+                </span>
+              </div>
+            )}
 
             {/* Citations */}
             {msg.citations && msg.citations.length > 0 && (
