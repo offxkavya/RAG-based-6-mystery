@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { MessageSquare, Send, BookOpen, Key, AlertCircle, Play } from 'lucide-react';
+import { MessageSquare, Send, BookOpen, Key, AlertCircle, Play, Trash2 } from 'lucide-react';
 import { searchKnowledgeBase, getLiveAiResponse } from '../services/ragService';
 import { parseNaturalLanguageInput } from '../services/nlpParser';
 import type { ParseResult } from '../services/nlpParser';
@@ -51,12 +51,37 @@ export const AiAssistant: React.FC<AiAssistantProps> = ({ onExecuteCommand }) =>
   }, [messages]);
 
   const saveApiKey = (key: string, provider: 'openai' | 'gemini') => {
-    // Save keys locally for session persistence
-    localStorage.setItem('chem_assistant_api_key', key);
+    const trimmed = key.trim();
+    if (trimmed) {
+      localStorage.setItem('chem_assistant_api_key', trimmed);
+    } else {
+      localStorage.removeItem('chem_assistant_api_key');
+    }
     localStorage.setItem('chem_assistant_api_provider', provider);
-    setApiKey(key);
+    setApiKey(trimmed);
     setApiProvider(provider);
     setShowConfig(false);
+  };
+
+  const clearApiKey = () => {
+    localStorage.removeItem('chem_assistant_api_key');
+    setApiKey('');
+    setShowConfig(false);
+  };
+
+  const clearChat = () => {
+    setMessages([
+      {
+        role: 'assistant',
+        content: 'Chat cleared. Ask any Class 12 chemistry practical question or type a lab command (e.g., "test for copper", "heat the vessel").',
+        suggestions: [
+          'How do I test for Lead (Pb2+) ions?',
+          'Test for nickel',
+          'Why do we heat oxalic acid in KMnO4 titration?',
+          'Brown ring test'
+        ]
+      }
+    ]);
   };
 
   const handleSend = async (textToSend: string) => {
@@ -154,21 +179,43 @@ export const AiAssistant: React.FC<AiAssistantProps> = ({ onExecuteCommand }) =>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid rgba(255,255,255,0.05)', paddingBottom: '10px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <MessageSquare size={20} className="glow-text-secondary" style={{ color: 'var(--secondary)' }} />
-          <h2 style={{ fontSize: '16px', fontWeight: 'bold' }}>AI Lab Assistant</h2>
+          <div>
+            <h2 style={{ fontSize: '15px', fontWeight: 'bold', lineHeight: 1.2 }}>AI Lab Assistant</h2>
+            <span style={{ fontSize: '9.5px', color: apiKey ? 'var(--safe)' : '#94a3b8', fontWeight: 600 }}>
+              {apiKey ? `Live: ${apiProvider === 'gemini' ? 'Gemini 2.5 Flash' : 'GPT-4o mini'}` : 'Local Syllabus RAG'}
+            </span>
+          </div>
         </div>
-        <button
-          onClick={() => setShowConfig(!showConfig)}
-          style={{
-            padding: '6px',
-            borderRadius: '6px',
-            background: showConfig ? 'rgba(99, 102, 241, 0.15)' : 'rgba(255,255,255,0.02)',
-            border: '1px solid var(--glass-border)',
-            color: showConfig ? 'var(--primary)' : '#94a3b8'
-          }}
-          title="Configure API Keys"
-        >
-          <Key size={14} />
-        </button>
+        <div style={{ display: 'flex', gap: '6px' }}>
+          <button
+            onClick={clearChat}
+            style={{
+              padding: '6px',
+              borderRadius: '6px',
+              background: 'rgba(255,255,255,0.02)',
+              border: '1px solid var(--glass-border)',
+              color: '#94a3b8'
+            }}
+            title="Clear Chat History"
+            aria-label="Clear chat history"
+          >
+            <Trash2 size={14} />
+          </button>
+          <button
+            onClick={() => setShowConfig(!showConfig)}
+            style={{
+              padding: '6px',
+              borderRadius: '6px',
+              background: showConfig ? 'rgba(99, 102, 241, 0.15)' : 'rgba(255,255,255,0.02)',
+              border: '1px solid var(--glass-border)',
+              color: showConfig ? 'var(--primary)' : '#94a3b8'
+            }}
+            title="Configure API Keys"
+            aria-label="Configure API keys"
+          >
+            <Key size={14} />
+          </button>
+        </div>
       </div>
 
       {/* API Key Drawer */}
@@ -197,7 +244,7 @@ export const AiAssistant: React.FC<AiAssistantProps> = ({ onExecuteCommand }) =>
                 checked={apiProvider === 'openai'}
                 onChange={() => setApiProvider('openai')}
               />
-              OpenAI (GPT-4o)
+              OpenAI (GPT-4o mini)
             </label>
             <label style={{ fontSize: '11px', display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}>
               <input
@@ -206,7 +253,7 @@ export const AiAssistant: React.FC<AiAssistantProps> = ({ onExecuteCommand }) =>
                 checked={apiProvider === 'gemini'}
                 onChange={() => setApiProvider('gemini')}
               />
-              Gemini Flash
+              Gemini 2.5 Flash
             </label>
           </div>
           <input
@@ -217,6 +264,14 @@ export const AiAssistant: React.FC<AiAssistantProps> = ({ onExecuteCommand }) =>
             style={{ fontSize: '12px', padding: '6px 10px' }}
           />
           <div style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end' }}>
+            {apiKey && (
+              <button
+                onClick={clearApiKey}
+                style={{ fontSize: '11px', padding: '4px 8px', background: 'rgba(239, 68, 68, 0.1)', color: '#f87171', borderRadius: '6px', marginRight: 'auto' }}
+              >
+                Clear Key
+              </button>
+            )}
             <button
               onClick={() => setShowConfig(false)}
               style={{ fontSize: '11px', padding: '4px 8px', background: 'transparent', color: '#94a3b8' }}
@@ -231,7 +286,7 @@ export const AiAssistant: React.FC<AiAssistantProps> = ({ onExecuteCommand }) =>
             </button>
           </div>
           <span style={{ fontSize: '9px', color: '#64748b', display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <AlertCircle size={10} /> Saved in local storage. Leave empty to use local vector knowledge base.
+            <AlertCircle size={10} /> Stored only in your browser. Leave empty to use offline local RAG retrieval.
           </span>
         </div>
       )}
