@@ -349,14 +349,10 @@ export function updateMastery(
   let pL_given_obs = 0;
 
   if (isCorrect) {
-    // Probability of knowing, given they got it correct
-        // Posterior calculation for correct responses
     const numerator = currentMastery * (1 - P_S);
     const denominator = (currentMastery * (1 - P_S)) + ((1 - currentMastery) * P_G);
     pL_given_obs = numerator / denominator;
   } else {
-    // Probability of knowing, given they got it incorrect
-        // Posterior calculation for incorrect responses
     const numerator = currentMastery * P_S;
     const denominator = (currentMastery * P_S) + ((1 - currentMastery) * (1 - P_G));
     pL_given_obs = numerator / denominator;
@@ -405,4 +401,46 @@ export function selectAdaptiveQuestion(
   // If all questions are exhausted, recycle and pick any
   const index = Math.floor(Math.random() * VIVA_QUESTIONS.length);
   return VIVA_QUESTIONS[index];
+}
+
+const MASTERY_STORAGE_KEY = 'chemlab_bkt_mastery_v1';
+
+export function loadSavedMastery(): StudentMastery {
+  if (typeof window === 'undefined') return getInitialMastery();
+  try {
+    const raw = window.localStorage.getItem(MASTERY_STORAGE_KEY);
+    if (!raw) return getInitialMastery();
+    const parsed = JSON.parse(raw) as Partial<StudentMastery>;
+    const defaults = getInitialMastery();
+    (Object.keys(defaults) as (keyof StudentMastery)[]).forEach(key => {
+      const value = parsed[key];
+      if (typeof value === 'number' && Number.isFinite(value)) {
+        defaults[key] = Math.max(0.01, Math.min(0.99, value));
+      }
+    });
+    return defaults;
+  } catch {
+    return getInitialMastery();
+  }
+}
+
+export function saveMastery(mastery: StudentMastery): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(MASTERY_STORAGE_KEY, JSON.stringify(mastery));
+  } catch {
+    // Ignore storage quota errors in restricted browsing modes
+  }
+}
+
+export function getAverageMastery(mastery: StudentMastery): number {
+  const values = Object.values(mastery);
+  if (values.length === 0) return P_INIT;
+  return values.reduce((sum, v) => sum + v, 0) / values.length;
+}
+
+export function getWeakestCategory(mastery: StudentMastery): QuizQuestion['category'] {
+  const entries = Object.entries(mastery) as [QuizQuestion['category'], number][];
+  entries.sort((a, b) => a[1] - b[1]);
+  return entries[0]?.[0] ?? 'cations';
 }
