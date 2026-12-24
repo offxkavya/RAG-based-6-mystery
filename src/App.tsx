@@ -12,7 +12,7 @@ import { evaluateReaction } from './services/reactionEngine';
 import type { ReactionOutcome } from './services/reactionEngine';
 import { evaluateSafety } from './services/safetyClassifier';
 import type { SafetyReport } from './services/safetyClassifier';
-import { getInitialMastery } from './services/quizService';
+import { loadSavedMastery, saveMastery } from './services/quizService';
 import type { StudentMastery } from './services/quizService';
 import type { ParseResult } from './services/nlpParser';
 
@@ -56,8 +56,13 @@ export const App: React.FC = () => {
     pourColor: string;
   } | null>(null);
 
-  // Quiz student mastery (BKT)
-  const [mastery, setMastery] = useState<StudentMastery>(() => getInitialMastery());
+  // Quiz student mastery (BKT, persisted in localStorage)
+  const [mastery, setMastery] = useState<StudentMastery>(() => loadSavedMastery());
+
+  const handleUpdateMastery = (next: StudentMastery) => {
+    setMastery(next);
+    saveMastery(next);
+  };
 
   // Titration active dripping state
   const [isTitrating, setIsTitrating] = useState(false);
@@ -675,7 +680,7 @@ export const App: React.FC = () => {
         <div style={{ flex: 1, overflow: 'hidden', padding: '16px' }}>
           {activeTab === 'chat' && <AiAssistant onExecuteCommand={handleAssistantCommand} />}
           {activeTab === 'quiz' && (
-            <QuizPanel mastery={mastery} onUpdateMastery={setMastery} />
+            <QuizPanel mastery={mastery} onUpdateMastery={handleUpdateMastery} />
           )}
           {activeTab === 'report' && (
             <LabReportPanel

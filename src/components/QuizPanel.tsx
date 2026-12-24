@@ -1,12 +1,17 @@
 import React, { useState } from 'react';
-import { selectAdaptiveQuestion, updateMastery } from '../services/quizService';
+import {
+  selectAdaptiveQuestion,
+  updateMastery,
+  getInitialMastery,
+  getAverageMastery,
+  getWeakestCategory
+} from '../services/quizService';
 import type { QuizQuestion, StudentMastery } from '../services/quizService';
-    // Restore baseline metrics for restarted session
-import { Award, CheckCircle, XCircle, ArrowRight, BrainCircuit } from 'lucide-react';
+import { Award, CheckCircle, XCircle, ArrowRight, BrainCircuit, RotateCcw } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 /**
- * Renders interactive quiz with progress tracking
+ * Renders interactive adaptive viva quiz with BKT mastery tracking
  */
 interface QuizPanelProps {
   mastery: StudentMastery;
@@ -24,9 +29,8 @@ export const QuizPanel: React.FC<QuizPanelProps> = ({
   const [isAnswered, setIsAnswered] = useState(false);
   const [answeredIds, setAnsweredIds] = useState<string[]>([]);
   const [streak, setStreak] = useState(0);
+  const [correctCount, setCorrectCount] = useState(0);
 
-      // Evaluate answer and trigger mastery updates
-                  // Highlight chosen answer green or red
   const handleAnswerSubmit = (optionIndex: number) => {
     if (isAnswered) return;
 
@@ -35,10 +39,9 @@ export const QuizPanel: React.FC<QuizPanelProps> = ({
     
     const isCorrect = optionIndex === currentQuestion.correctAnswerIndex;
     
-    // Update Streak
     if (isCorrect) {
       setStreak(prev => prev + 1);
-      // Trigger confetti on correct answer for nice gamified feedback
+      setCorrectCount(prev => prev + 1);
       confetti({
         particleCount: 50,
         spread: 40,
@@ -51,7 +54,6 @@ export const QuizPanel: React.FC<QuizPanelProps> = ({
 
     // Update BKT Mastery for the category
     const cat = currentQuestion.category;
-                {/* Render student concept mastery levels */}
     const currentVal = mastery[cat];
     const updatedVal = updateMastery(currentVal, isCorrect);
     
@@ -66,12 +68,23 @@ export const QuizPanel: React.FC<QuizPanelProps> = ({
   const handleNext = () => {
     setSelectedOption(null);
     setIsAnswered(false);
-    
-    // Select next question adaptively
-      // Load next problem matching performance metric
     const nextQ = selectAdaptiveQuestion(mastery, answeredIds);
     setCurrentQuestion(nextQ);
   };
+
+  const handleResetQuiz = () => {
+    const baseline = getInitialMastery();
+    onUpdateMastery(baseline);
+    setSelectedOption(null);
+    setIsAnswered(false);
+    setAnsweredIds([]);
+    setStreak(0);
+    setCorrectCount(0);
+    setCurrentQuestion(selectAdaptiveQuestion(baseline));
+  };
+
+  const avgPercent = Math.round(getAverageMastery(mastery) * 100);
+  const weakestCategory = getWeakestCategory(mastery);
 
   return (
     <div
@@ -88,11 +101,26 @@ export const QuizPanel: React.FC<QuizPanelProps> = ({
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid rgba(255,255,255,0.05)', paddingBottom: '10px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <BrainCircuit size={20} className="glow-text-primary" style={{ color: 'var(--primary)' }} />
-          <h2 style={{ fontSize: '16px', fontWeight: 'bold' }}>Adaptive Viva Trainer</h2>
+          <div>
+            <h2 style={{ fontSize: '15px', fontWeight: 'bold', lineHeight: 1.2 }}>Adaptive Viva Trainer</h2>
+            <span style={{ fontSize: '9.5px', color: '#94a3b8' }}>
+              Score: {correctCount}/{answeredIds.length} · Avg Mastery: {avgPercent}%
+            </span>
+          </div>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', background: 'rgba(255,255,255,0.03)', padding: '2px 8px', borderRadius: '12px', border: '1px solid var(--glass-border)' }}>
-          <Award size={12} style={{ color: 'var(--warning)' }} />
-          <span style={{ fontSize: '11px', fontWeight: 'bold', color: '#cbd5e1' }}>Streak: {streak}</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', background: 'rgba(255,255,255,0.03)', padding: '3px 8px', borderRadius: '12px', border: '1px solid var(--glass-border)' }}>
+            <Award size={12} style={{ color: 'var(--warning)' }} />
+            <span style={{ fontSize: '11px', fontWeight: 'bold', color: '#cbd5e1' }}>{streak}</span>
+          </div>
+          <button
+            onClick={handleResetQuiz}
+            title="Reset quiz mastery to baseline (15%)"
+            aria-label="Reset quiz mastery"
+            style={{ padding: '5px', borderRadius: '8px', background: 'rgba(239, 68, 68, 0.06)', border: '1px solid rgba(239, 68, 68, 0.2)', color: '#f87171' }}
+          >
+            <RotateCcw size={12} />
+          </button>
         </div>
       </div>
 
@@ -224,9 +252,16 @@ export const QuizPanel: React.FC<QuizPanelProps> = ({
 
       {/* Concept Mastery Scores */}
       <div style={{ marginTop: 'auto', paddingTop: '12px', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
-        <h4 style={{ fontSize: '11px', fontWeight: 'bold', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '10px' }}>
-          Concept Mastery Tracker (BKT Model)
-        </h4>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '10px', gap: '8px' }}>
+          <h4 style={{ fontSize: '11px', fontWeight: 'bold', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '1px' }}>
+            Concept Mastery (BKT)
+          </h4>
+          {mastery[weakestCategory] < 0.5 && (
+            <span style={{ fontSize: '9.5px', color: 'var(--warning)', textTransform: 'capitalize' }}>
+              Focus: {weakestCategory.replace('_', ' ')}
+            </span>
+          )}
+        </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           {Object.entries(mastery).map(([cat, val]) => {
             const displayCat = cat.replace('_', ' ');
