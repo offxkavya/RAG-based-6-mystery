@@ -114,42 +114,48 @@ export const ApparatusControls: React.FC<ApparatusControlsProps> = ({
         }}
       >
         {/* Excess reagent switch */}
-        <label
+        <div
           style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             fontSize: '13px',
-            color: '#cbd5e1',
-            cursor: 'pointer'
+            color: '#cbd5e1'
           }}
         >
           <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <Sparkles size={14} style={{ color: 'var(--accent)' }} /> Add in Excess
           </span>
-          <input
-            type="checkbox"
-            checked={useExcess}
-            onChange={onToggleExcess}
+          <button
+            type="button"
+            role="switch"
+            aria-checked={useExcess}
+            aria-label="Toggle add reagent in excess"
+            onClick={onToggleExcess}
             style={{
-              width: '32px',
-              height: '16px',
-              appearance: 'none',
-              background: useExcess ? 'var(--primary)' : '#475569',
-              borderRadius: '10px',
-              position: 'relative',
-              cursor: 'pointer',
-              outline: 'none',
+              width: '38px',
+              height: '20px',
+              padding: '2px',
+              borderRadius: '999px',
+              background: useExcess ? 'var(--primary)' : '#334155',
+              border: `1px solid ${useExcess ? 'var(--primary)' : 'rgba(255,255,255,0.12)'}`,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: useExcess ? 'flex-end' : 'flex-start',
               transition: 'background 0.2s ease'
             }}
-            ref={(input) => {
-              if (input) {
-                // Style pseudo elements using script if required, or simple slider styling
-                input.style.setProperty('--checked', useExcess ? '1' : '0');
-              }
-            }}
-          />
-        </label>
+          >
+            <span
+              style={{
+                width: '14px',
+                height: '14px',
+                borderRadius: '50%',
+                background: '#f8fafc',
+                boxShadow: '0 1px 3px rgba(0,0,0,0.4)'
+              }}
+            />
+          </button>
+        </div>
 
         {/* Titration Controls */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '6px' }}>
@@ -185,9 +191,11 @@ export const ApparatusControls: React.FC<ApparatusControlsProps> = ({
                 min="1"
                 max="5"
                 value={titrationRate}
-                onChange={(e) => onRateChange(parseInt(e.target.value))}
+                aria-label="Titration drip speed in drops per second"
+                onChange={(e) => onRateChange(parseInt(e.target.value, 10))}
                 style={{
                   width: '100%',
+                  padding: 0,
                   cursor: 'pointer',
                   accentColor: 'var(--secondary)'
                 }}
