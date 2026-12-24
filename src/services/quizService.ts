@@ -144,6 +144,19 @@ export const VIVA_QUESTIONS: QuizQuestion[] = [
     explanation: 'Sulfide salts react with dilute acids to release Hydrogen Sulfide (H2S) gas. Evolved H2S reacts with lead acetate on the test paper to form black, insoluble Lead Sulfide (PbS).'
   },
   {
+    id: 'q_ani_5',
+    category: 'anions',
+    question: 'How do you distinguish a sulfite (SO3^2-) salt from a carbonate (CO3^2-) salt using dilute acid?',
+    options: [
+      'Only carbonate reacts with dilute HCl',
+      'SO2 from sulfite turns acidified potassium dichromate paper green, whereas CO2 does not',
+      'CO2 has a burning sulfur smell',
+      'Both turn silver nitrate paper black'
+    ],
+    correctAnswerIndex: 1,
+    explanation: 'Both liberate gases that turn lime water milky, but sulfite releases pungent SO2 which reduces orange Cr(VI) in acidified K2Cr2O7 to green Cr(III).'
+  },
+  {
     id: 'q_tit_1',
     category: 'titrations',
     question: 'Why is the Oxalic Acid solution heated to 60-70°C before titrating with KMnO4?',
@@ -196,6 +209,32 @@ export const VIVA_QUESTIONS: QuizQuestion[] = [
     explanation: 'Ferric Hydroxide Sol is a lyophobic sol. It has little affinity for the water solvent and must be prepared by a chemical method (hydrolysis of FeCl3). Starch and egg albumin are lyophilic and form sols easily.'
   },
   {
+    id: 'q_col_2',
+    category: 'colloids',
+    question: 'Why does activated charcoal reduce the concentration of acetic acid in aqueous solution?',
+    options: [
+      'It neutralizes acetic acid into sodium acetate',
+      'It adsorbs acetic acid molecules onto its high-surface-area pores',
+      'It precipitates carbon dioxide',
+      'It evaporates the acid at room temperature'
+    ],
+    correctAnswerIndex: 1,
+    explanation: 'Activated charcoal exhibits strong physical adsorption (physisorption via van der Waals forces) described by the Freundlich adsorption isotherm, lowering the filtrate acid concentration.'
+  },
+  {
+    id: 'q_col_3',
+    category: 'colloids',
+    question: 'Which property allows a colloidal sol to scatter a beam of light, making its path visible?',
+    options: [
+      'Brownian motion',
+      'Tyndall effect',
+      'Common ion effect',
+      'Electrophoresis'
+    ],
+    correctAnswerIndex: 1,
+    explanation: 'Colloidal particles (1–1000 nm) are large enough to scatter incident visible light, producing the illuminated beam known as the Tyndall effect.'
+  },
+  {
     id: 'q_kin_1',
     category: 'kinetics',
     question: 'In the starch-iodine clock reaction, what causes the sudden appearance of the dark blue-black color?',
@@ -207,6 +246,84 @@ export const VIVA_QUESTIONS: QuizQuestion[] = [
     ],
     correctAnswerIndex: 1,
     explanation: 'Iodine is continuously reduced back to iodide by bisulfite as long as bisulfite is present. The moment bisulfite runs out, free iodine (I2) accumulates and instantly reacts with starch to form the intense blue-black starch-iodine complex.'
+  },
+  {
+    id: 'q_kin_2',
+    category: 'kinetics',
+    question: 'In the KMnO4 vs oxalic acid reaction, which ion acts as the autocatalyst once the reaction begins?',
+    options: [
+      'K+',
+      'Mn2+',
+      'SO4^2-',
+      'CO3^2-'
+    ],
+    correctAnswerIndex: 1,
+    explanation: 'Manganese(II) ions (Mn2+) formed by reduction of permanganate catalyze further reaction between MnO4- and oxalate, dramatically accelerating decolorization.'
+  },
+  {
+    id: 'q_kin_3',
+    category: 'kinetics',
+    question: 'How does increasing temperature typically affect the rate constant (k) of a chemical reaction?',
+    options: [
+      'It decreases exponentially',
+      'It stays constant regardless of temperature',
+      'It increases because more molecules exceed the activation energy',
+      'It becomes zero above 50°C'
+    ],
+    correctAnswerIndex: 2,
+    explanation: 'According to the Arrhenius equation (k = A e^(-Ea/RT)), raising temperature increases the fraction of collisions with energy ≥ Ea, increasing the rate constant.'
+  },
+  {
+    id: 'q_org_1',
+    category: 'organic_tests',
+    question: 'Which observation confirms a positive Biuret test for proteins such as egg albumin?',
+    options: [
+      'Brick-red precipitate of Cu2O',
+      'Deep violet/purple coloration due to peptide–Cu2+ complex',
+      'Golden yellow hexagonal crystals',
+      'Brisk effervescence of CO2'
+    ],
+    correctAnswerIndex: 1,
+    explanation: 'In alkaline medium (NaOH), Cu2+ ions from dilute CuSO4 coordinate with peptide bonds in proteins to produce a characteristic violet complex.'
+  },
+  {
+    id: 'q_org_2',
+    category: 'organic_tests',
+    question: 'Why does glucose give a brick-red precipitate in Fehling\'s test while sucrose does not?',
+    options: [
+      'Sucrose is insoluble in water',
+      'Glucose has a free reducing aldehyde group, whereas sucrose is a non-reducing disaccharide',
+      'Sucrose reacts faster and turns colorless immediately',
+      'Glucose contains nitrogen peptide linkages'
+    ],
+    correctAnswerIndex: 1,
+    explanation: 'Reducing sugars like glucose reduce Cu2+ (blue) in Fehling\'s solution to insoluble Cu2O (brick-red) on heating. Sucrose has both anomeric carbons locked in a glycosidic bond.'
+  },
+  {
+    id: 'q_org_3',
+    category: 'organic_tests',
+    question: 'What color appears when phenol is treated with neutral ferric chloride (FeCl3) solution?',
+    options: [
+      'Deep violet/purple',
+      'Bright yellow',
+      'Pale green',
+      'Colorless'
+    ],
+    correctAnswerIndex: 0,
+    explanation: 'Phenol forms a water-soluble iron(III) phenoxide coordination complex [Fe(OC6H5)6]3- that produces a characteristic deep violet coloration.'
+  },
+  {
+    id: 'q_org_4',
+    category: 'organic_tests',
+    question: 'In the Xanthoproteic test, heating a protein with concentrated HNO3 produces a yellow color because:',
+    options: [
+      'Peptide bonds hydrolyze into urea',
+      'Aromatic amino acids like tyrosine and tryptophan undergo nitration',
+      'Disulfide bridges turn into sulfur powder',
+      'NO2 gas dissolves permanently in water'
+    ],
+    correctAnswerIndex: 1,
+    explanation: 'Concentrated nitric acid nitrates the benzene rings of aromatic amino acid residues (tyrosine, tryptophan, phenylalanine), yielding yellow nitro-aromatic compounds.'
   }
 ];
 
