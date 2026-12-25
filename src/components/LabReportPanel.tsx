@@ -22,21 +22,39 @@ export const LabReportPanel: React.FC<LabReportPanelProps> = ({
   );
   
   const [editMode, setEditMode] = useState<boolean>(false);
+  const [exporting, setExporting] = useState<boolean>(false);
+  const [studentName, setStudentName] = useState<string>('');
+  const [rollNumber, setRollNumber] = useState<string>('');
+  const [overrides, setOverrides] = useState<Partial<Pick<LabReportData, 'aim' | 'theory' | 'result'>>>({});
 
-  // Re-generate report structure whenever actionLogs or outcomes change
+  // Re-generate report structure whenever actionLogs or outcomes change, keeping manual edits
   useEffect(() => {
-    setReport(generateReportStructure(actionLogs, observedStates, finalOutcome));
-  }, [actionLogs, observedStates, finalOutcome]);
+    const generated = generateReportStructure(actionLogs, observedStates, finalOutcome);
+    setReport({
+      ...generated,
+      ...overrides,
+      studentName,
+      rollNumber
+    });
+  }, [actionLogs, observedStates, finalOutcome, overrides, studentName, rollNumber]);
 
-  const handleDownload = () => {
-    exportReportToPdf(report, 'class_12_chemistry_vlab_report.pdf');
+  const handleDownload = async () => {
+    setExporting(true);
+    try {
+      await exportReportToPdf({ ...report, studentName, rollNumber }, 'class_12_chemistry_vlab_report.pdf');
+    } finally {
+      setExporting(false);
+    }
   };
 
-  const handleFieldChange = (field: keyof LabReportData, value: string | string[]) => {
-    setReport(prev => ({
-      ...prev,
-      [field]: value
-    }));
+  const handleFieldChange = (field: 'aim' | 'theory' | 'result', value: string) => {
+    setOverrides(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleClear = () => {
+    setOverrides({});
+    setEditMode(false);
+    onClearLogs();
   };
 
   return (
@@ -75,7 +93,7 @@ export const LabReportPanel: React.FC<LabReportPanelProps> = ({
             {editMode ? 'Done Editing' : 'Edit Report'}
           </button>
           <button
-            onClick={onClearLogs}
+            onClick={handleClear}
             style={{
               padding: '6px 10px',
               fontSize: '11px',
@@ -100,6 +118,26 @@ export const LabReportPanel: React.FC<LabReportPanelProps> = ({
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', flex: 1 }}>
+          {/* Optional Student Metadata */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 110px', gap: '8px' }}>
+            <input
+              type="text"
+              placeholder="Student Name (optional)"
+              aria-label="Student name"
+              value={studentName}
+              onChange={(e) => setStudentName(e.target.value)}
+              style={{ fontSize: '12px', padding: '7px 10px' }}
+            />
+            <input
+              type="text"
+              placeholder="Roll No."
+              aria-label="Roll number"
+              value={rollNumber}
+              onChange={(e) => setRollNumber(e.target.value)}
+              style={{ fontSize: '12px', padding: '7px 10px' }}
+            />
+          </div>
+
           {/* Aim Section */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
             <span style={{ fontSize: '11px', fontWeight: 'bold', color: 'var(--primary)', letterSpacing: '0.5px' }}>
@@ -220,10 +258,11 @@ export const LabReportPanel: React.FC<LabReportPanelProps> = ({
           {/* Export PDF Button */}
           <button
             onClick={handleDownload}
+            disabled={exporting}
             className="btn-primary"
-            style={{ width: '100%', padding: '12px', fontSize: '13px', display: 'flex', justifyContent: 'center', gap: '8px', marginTop: '10px' }}
+            style={{ width: '100%', padding: '12px', fontSize: '13px', display: 'flex', justifyContent: 'center', gap: '8px', marginTop: '10px', opacity: exporting ? 0.7 : 1 }}
           >
-            <Download size={16} /> Export Syllabus Lab Report (PDF)
+            <Download size={16} /> {exporting ? 'Generating PDF...' : 'Export Syllabus Lab Report (PDF)'}
           </button>
         </div>
       )}
