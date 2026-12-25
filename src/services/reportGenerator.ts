@@ -1,7 +1,10 @@
 import { jsPDF } from 'jspdf';
 import { CHEMICAL_DATABASE } from './chemicalDb';
+import type { ReactionOutcome } from './reactionEngine';
 
 export interface LabReportData {
+  studentName?: string;
+  rollNumber?: string;
   aim: string;
   materials: string[];
   theory: string;
@@ -12,10 +15,59 @@ export interface LabReportData {
   precautions: string[];
 }
 
+const COLOR_NAME_MAP: Record<string, string> = {
+  '#ffffff': 'white',
+  '#f8fafc': 'milky white',
+  '#f3f4f6': 'white',
+  '#e5e7eb': 'dirty white',
+  '#cbd5e1': 'bluish-white',
+  '#fef08a': 'pale yellow',
+  '#facc15': 'bright yellow',
+  '#eab308': 'yellow',
+  '#f59e0b': 'yellow-orange',
+  '#60a5fa': 'pale blue',
+  '#2563eb': 'deep blue',
+  '#1e3a8a': 'Prussian / deep blue',
+  '#1e1b4b': 'blue-black',
+  '#4c1d95': 'deep violet',
+  '#7c3aed': 'violet',
+  '#ec4899': 'pink',
+  '#86198f': 'deep purple',
+  '#a21caf': 'purple-pink',
+  '#ef4444': 'red',
+  '#e11d48': 'cherry-red',
+  '#dc2626': 'brick-red',
+  '#991b1b': 'reddish-brown',
+  '#7f1d1d': 'blood-red',
+  '#7c2d12': 'reddish-brown',
+  '#78350f': 'chocolate-brown',
+  '#a7f3d0': 'pale green',
+  '#1f2937': 'black',
+  '#111827': 'black'
+};
+
+export function describeColor(cssColor: string): string {
+  if (!cssColor) return 'colorless';
+  const normalized = cssColor.trim().toLowerCase();
+  if (COLOR_NAME_MAP[normalized]) return COLOR_NAME_MAP[normalized];
+  if (normalized.includes('rgba(244, 114, 182')) return 'pale pink';
+  if (normalized.includes('rgba(241, 245, 249')) return 'milky white';
+  if (normalized.includes('rgba(255, 255, 255')) return 'colorless';
+  if (normalized.includes('rgba')) return 'tinted';
+  return normalized;
+}
+
+const ORGANIC_GROUP_LABELS: Record<string, string> = {
+  protein: 'Protein (Peptide linkage)',
+  reducing_sugar: 'Reducing Sugar (Carbohydrate)',
+  phenol: 'Phenolic -OH group',
+  amide: 'Amide group (-CONH2)'
+};
+
 export function generateReportStructure(
   actionLogs: string[],
-  observedStates: any[],
-  finalOutcome?: any
+  observedStates: ReactionOutcome[],
+  finalOutcome?: ReactionOutcome
 ): LabReportData {
   const data: LabReportData = {
     aim: 'To perform systematic qualitative/quantitative analysis on the given chemical system.',
@@ -58,14 +110,16 @@ export function generateReportStructure(
 
   // Build observations table
   observedStates.forEach((state, index) => {
-    if (state.inference && state.inference !== 'No reaction observed.') {
+    if (state?.inference && state.inference !== 'No reaction observed.') {
+      const pptColor = describeColor(state.precipitate.color);
+      const solColor = describeColor(state.color);
       data.observations.push({
         step: actionLogs[index] || `Step ${index + 1}`,
-        observation: state.precipitate.present 
-          ? `Formed a ${state.precipitate.color} ${state.precipitate.type} precipitate. ${state.gas.present ? `Evolved ${state.gas.name} gas.` : ''}`
+        observation: state.precipitate.present
+          ? `Formed a ${pptColor} ${state.precipitate.type} precipitate.${state.gas.present ? ` Evolved ${state.gas.name} gas.` : ''}`
           : state.gas.present
-            ? `Evolved ${state.gas.name} gas (color: ${state.gas.color || 'colorless'}, smell: ${state.gas.smell}).`
-            : `Solution turned ${state.color.includes('rgba') ? 'clear' : 'colored'}.`,
+            ? `Evolved ${state.gas.name} gas (smell: ${state.gas.smell || 'none'}).`
+            : `Solution turned ${solColor}.`,
         inference: state.inference
       });
 
@@ -79,9 +133,16 @@ export function generateReportStructure(
   if (finalOutcome) {
     if (finalOutcome.identifiedIon) {
       const ionId = finalOutcome.identifiedIon;
-      data.aim = `Qualitative Analysis: To identify the presence of Cation/Anion in the given inorganic sample.`;
-      data.result = `The given inorganic sample contains Cation/Anion: ${ionId}.`;
-      data.theory = `Qualitative analysis relies on precipitation, gas evolution, or color-changing complexes. A group reagent is added systematically to isolate specific ions based on their solubility products (Ksp).`;
+      const organicLabel = ORGANIC_GROUP_LABELS[ionId];
+      if (organicLabel) {
+        data.aim = `Organic Functional Group / Biomolecule Analysis: To test for the presence of ${organicLabel}.`;
+        data.result = `Positive confirmatory test obtained for ${organicLabel}.`;
+        data.theory = `Qualitative organic tests identify characteristic functional groups or biomolecules via selective complexation, redox, or nitration reactions that yield distinct color changes or precipitates.`;
+      } else {
+        data.aim = `Qualitative Analysis: To identify the presence of Cation/Anion (${ionId}) in the given inorganic sample.`;
+        data.result = `The given inorganic sample confirmed the presence of ion: ${ionId}.`;
+        data.theory = `Qualitative analysis relies on precipitation, gas evolution, or color-changing complexes. A group reagent is added systematically to isolate specific ions based on their solubility products (Ksp).`;
+      }
     }
     
     if (finalOutcome.balancedEquation.includes('KMnO4')) {
