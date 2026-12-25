@@ -1,4 +1,3 @@
-import { jsPDF } from 'jspdf';
 import { CHEMICAL_DATABASE } from './chemicalDb';
 import type { ReactionOutcome } from './reactionEngine';
 
@@ -157,25 +156,58 @@ export function generateReportStructure(
   return data;
 }
 
-export function exportReportToPdf(report: LabReportData, filename = 'chemistry_lab_report.pdf') {
+function sanitizePdfText(text: string): string {
+  return text
+    .replace(/↓/g, ' (ppt)')
+    .replace(/↑/g, ' (gas)')
+    .replace(/·/g, '.')
+    .replace(/[–—]/g, '-')
+    .replace(/²/g, '2')
+    .replace(/³/g, '3')
+    .replace(/⁺/g, '+')
+    .replace(/⁻/g, '-')
+    .replace(/₄/g, '4')
+    .replace(/₃/g, '3')
+    .replace(/₂/g, '2');
+}
+
+export async function exportReportToPdf(report: LabReportData, filename = 'chemistry_lab_report.pdf') {
+  const { jsPDF } = await import('jspdf');
   const doc = new jsPDF();
   
-  // Set fonts and styles
+  const ensureSpace = (needed: number) => {
+    if (y + needed > 278) {
+      doc.addPage();
+      y = 20;
+    }
+  };
+
   doc.setFont('Helvetica', 'normal');
   
   // Header banner
-  doc.setFillColor(30, 41, 59); // Indigo/Slate
+  doc.setFillColor(30, 41, 59);
   doc.rect(0, 0, 210, 35, 'F');
   
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(22);
-  doc.text('CLASS XII VIRTUAL CHEMISTRY LAB', 15, 20);
+  doc.text('CLASS XII VIRTUAL CHEMISTRY LAB', 15, 19);
   doc.setFontSize(10);
-  doc.text('Automated Laboratory Record Sheet (CBSE/ISC Syllabus)', 15, 28);
+  doc.text('Automated Laboratory Record Sheet (CBSE/ISC Syllabus)', 15, 27);
   
   // Document Body
   doc.setTextColor(30, 41, 59);
-  let y = 45;
+  let y = 44;
+
+  // Optional student metadata line
+  const dateStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+  const metaParts = [`Date: ${dateStr}`];
+  if (report.studentName?.trim()) metaParts.unshift(`Student: ${sanitizePdfText(report.studentName.trim())}`);
+  if (report.rollNumber?.trim()) metaParts.splice(report.studentName?.trim() ? 1 : 0, 0, `Roll No: ${sanitizePdfText(report.rollNumber.trim())}`);
+  doc.setFontSize(9.5);
+  doc.setTextColor(71, 85, 105);
+  doc.text(metaParts.join('   |   '), 15, y);
+  doc.setTextColor(30, 41, 59);
+  y += 9;
 
   // 1. AIM
   doc.setFontSize(12);
@@ -184,34 +216,37 @@ export function exportReportToPdf(report: LabReportData, filename = 'chemistry_l
   y += 6;
   doc.setFont('Helvetica', 'normal');
   doc.setFontSize(11);
-  const splitAim = doc.splitTextToSize(report.aim, 180);
+  const splitAim = doc.splitTextToSize(sanitizePdfText(report.aim), 180);
   doc.text(splitAim, 15, y);
   y += splitAim.length * 6 + 4;
 
   // 2. MATERIALS REQUIRED
+  ensureSpace(16);
   doc.setFontSize(12);
   doc.setFont('Helvetica', 'bold');
   doc.text('MATERIALS & REAGENTS REQUIRED:', 15, y);
   y += 6;
   doc.setFont('Helvetica', 'normal');
   doc.setFontSize(11);
-  const materialsText = report.materials.join(', ');
+  const materialsText = sanitizePdfText(report.materials.join(', '));
   const splitMaterials = doc.splitTextToSize(materialsText, 180);
   doc.text(splitMaterials, 15, y);
   y += splitMaterials.length * 6 + 4;
 
   // 3. THEORY
+  ensureSpace(18);
   doc.setFontSize(12);
   doc.setFont('Helvetica', 'bold');
   doc.text('CHEMICAL THEORY:', 15, y);
   y += 6;
   doc.setFont('Helvetica', 'normal');
   doc.setFontSize(10.5);
-  const splitTheory = doc.splitTextToSize(report.theory, 180);
+  const splitTheory = doc.splitTextToSize(sanitizePdfText(report.theory), 180);
   doc.text(splitTheory, 15, y);
   y += splitTheory.length * 5.5 + 4;
 
   // 4. PROCEDURE
+  ensureSpace(18);
   doc.setFontSize(12);
   doc.setFont('Helvetica', 'bold');
   doc.text('PROCEDURE PERFORMED:', 15, y);
@@ -219,25 +254,20 @@ export function exportReportToPdf(report: LabReportData, filename = 'chemistry_l
   doc.setFont('Helvetica', 'normal');
   doc.setFontSize(10.5);
   report.procedure.forEach(step => {
-    const splitStep = doc.splitTextToSize(step, 180);
+    const splitStep = doc.splitTextToSize(sanitizePdfText(step), 180);
+    ensureSpace(splitStep.length * 5.5 + 2);
     doc.text(splitStep, 15, y);
     y += splitStep.length * 5.5;
   });
   y += 4;
 
-  // Check page overflow
-  if (y > 240) {
-    doc.addPage();
-    y = 20;
-  }
-
   // 5. OBSERVATIONS
+  ensureSpace(26);
   doc.setFontSize(12);
   doc.setFont('Helvetica', 'bold');
   doc.text('OBSERVATIONS TABLE:', 15, y);
   y += 6;
   
-  // Table headers
   doc.setFontSize(10);
   doc.setFillColor(226, 232, 240);
   doc.rect(15, y, 180, 8, 'F');
@@ -248,17 +278,12 @@ export function exportReportToPdf(report: LabReportData, filename = 'chemistry_l
 
   doc.setFont('Helvetica', 'normal');
   report.observations.forEach(obs => {
-    // Check page overflow inside loops
-    if (y > 260) {
-      doc.addPage();
-      y = 20;
-    }
-
-    const stepText = doc.splitTextToSize(obs.step, 55);
-    const obsText = doc.splitTextToSize(obs.observation, 60);
-    const infText = doc.splitTextToSize(obs.inference, 55);
+    const stepText = doc.splitTextToSize(sanitizePdfText(obs.step), 55);
+    const obsText = doc.splitTextToSize(sanitizePdfText(obs.observation), 60);
+    const infText = doc.splitTextToSize(sanitizePdfText(obs.inference), 55);
     const rowHeight = Math.max(stepText.length, obsText.length, infText.length) * 5 + 4;
 
+    ensureSpace(rowHeight + 2);
     doc.rect(15, y, 180, rowHeight);
     doc.text(stepText, 17, y + 4.5);
     doc.text(obsText, 77, y + 4.5);
@@ -267,49 +292,38 @@ export function exportReportToPdf(report: LabReportData, filename = 'chemistry_l
   });
   y += 6;
 
-  if (y > 240) {
-    doc.addPage();
-    y = 20;
-  }
-
   // 6. CHEMICAL EQUATIONS
   if (report.equations.length > 0) {
+    ensureSpace(18);
     doc.setFontSize(12);
     doc.setFont('Helvetica', 'bold');
     doc.text('BALANCED CHEMICAL EQUATIONS:', 15, y);
     y += 6;
-    doc.setFont('Courier', 'normal'); // Monospace for equations
-    doc.setFontSize(10);
+    doc.setFont('Courier', 'normal');
+    doc.setFontSize(9.5);
     report.equations.forEach(eq => {
-      const splitEq = doc.splitTextToSize(eq, 180);
+      const splitEq = doc.splitTextToSize(sanitizePdfText(eq), 180);
+      ensureSpace(splitEq.length * 5.5 + 2);
       doc.text(splitEq, 15, y);
       y += splitEq.length * 5.5;
     });
     y += 4;
   }
 
-  if (y > 240) {
-    doc.addPage();
-    y = 20;
-  }
-
   // 7. RESULT
+  ensureSpace(18);
   doc.setFont('Helvetica', 'bold');
   doc.setFontSize(12);
   doc.text('RESULT:', 15, y);
   y += 6;
   doc.setFont('Helvetica', 'normal');
   doc.setFontSize(11);
-  const splitResult = doc.splitTextToSize(report.result, 180);
+  const splitResult = doc.splitTextToSize(sanitizePdfText(report.result), 180);
   doc.text(splitResult, 15, y);
   y += splitResult.length * 6 + 4;
 
-  if (y > 240) {
-    doc.addPage();
-    y = 20;
-  }
-
   // 8. PRECAUTIONS
+  ensureSpace(18);
   doc.setFont('Helvetica', 'bold');
   doc.setFontSize(12);
   doc.text('SAFETY PRECAUTIONS:', 15, y);
@@ -317,7 +331,8 @@ export function exportReportToPdf(report: LabReportData, filename = 'chemistry_l
   doc.setFont('Helvetica', 'normal');
   doc.setFontSize(10.5);
   report.precautions.forEach(prec => {
-    const splitPrec = doc.splitTextToSize(`- ${prec}`, 180);
+    const splitPrec = doc.splitTextToSize(sanitizePdfText(`- ${prec}`), 180);
+    ensureSpace(splitPrec.length * 5.5 + 2);
     doc.text(splitPrec, 15, y);
     y += splitPrec.length * 5.5;
   });
