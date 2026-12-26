@@ -444,7 +444,7 @@ export const App: React.FC = () => {
             </div>
           </div>
           <span style={{ fontSize: '10.5px', padding: '4px 10px', borderRadius: '999px', background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.3)', color: 'var(--safe)', fontWeight: 600 }}>
-            {vesselChemicals.length === 0 ? 'Vessel Ready' : `${Array.from(new Set(vesselChemicals)).length} Reagents Active`}
+            {vesselChemicals.length === 0 ? 'Vessel Ready' : `${new Set(vesselChemicals).size} Reagents Active`}
           </span>
         </div>
 
