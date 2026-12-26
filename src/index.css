@@ -162,6 +162,20 @@ button {
   transform: translateY(-1px);
 }
 
+button:focus-visible,
+[role="button"]:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--secondary);
+  outline-offset: 2px;
+}
+
+.preset-btn:hover {
+  border-color: var(--primary) !important;
+  background: rgba(99, 102, 241, 0.14) !important;
+  color: #f8fafc !important;
+}
+
 /* Keyframes Animations */
 @keyframes flameGlow {
   0%, 100% {
@@ -214,15 +228,44 @@ button {
 /* Layout container */
 .app-container {
   display: grid;
-  grid-template-columns: 280px 1fr 360px;
+  grid-template-columns: 280px minmax(0, 1fr) 360px;
   height: 100vh;
   overflow: hidden;
 }
 
 @media (max-width: 1200px) {
   .app-container {
-    grid-template-columns: 240px 1fr;
-    grid-template-rows: 1fr auto;
+    grid-template-columns: 260px minmax(0, 1fr);
+    grid-template-rows: minmax(680px, auto) minmax(520px, auto);
     height: auto;
+    min-height: 100vh;
+    overflow-y: auto;
+  }
+
+  .app-container > :nth-child(3) {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--glass-border);
+  }
+}
+
+@media (max-width: 768px) {
+  .app-container {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+    height: auto;
+  }
+
+  .app-container > :nth-child(1) {
+    max-height: 360px;
+    border-right: none !important;
+    border-bottom: 1px solid var(--glass-border);
+  }
+
+  .app-container > :nth-child(2) {
+    border-right: none !important;
+  }
+
+  .app-container > :nth-child(3) {
+    min-height: 520px;
   }
 }
