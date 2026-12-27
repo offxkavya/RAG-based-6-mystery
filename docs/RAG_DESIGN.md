@@ -28,13 +28,15 @@ Study concentration and temperature effect on rates. Iodine clock reaction gener
 ### Organic Group Tests
 Carbohydrates tested via Molisch's and Fehling's tests. Proteins tested via Biuret (violet color) and Xanthoproteic tests (yellow color). Phenols yield violet color with FeCl3.
 ## 4. Search Fallback Mechanism
-If no matching documents are found above the scoring threshold, the engine falls back to a default guidance response suggesting common Class 12 queries.
+Keyword scoring uses word-boundary matching for short tokens and requires a minimum relevance score (`>= 4`) so unrelated queries fall back cleanly to syllabus guidance suggesting common Class 12 queries.
 ## 5. System Prompts & Grounding
-The LLM system prompt forces the model to stay within Class 12 practical boundaries and use the context retrieved by local vector search.
+The LLM system prompt forces the model to stay within Class 12 practical boundaries and use the context retrieved by local syllabus search.
 ### Gemini API Integration
-Invokes the gemini-1.5-flash endpoint using direct REST POST query with retrieval context prepended as instructions.
+Invokes the `gemini-2.5-flash` endpoint using direct REST POST with `systemInstruction` prepended and full HTTP status verification, falling back to local retrieval with an explicit error notice on failure.
 ### OpenAI API Integration
-Invokes the gpt-4o-mini completion endpoint using the REST client with chat history formatting.
+Invokes the `gpt-4o-mini` completion endpoint using the REST client with chat history formatting and HTTP status verification.
+### Extended Syllabus Coverage
+Also includes sulfite/nitrite differentiation, sulfate/acetate special anions, Group V/VI cations (`Ba2+`, `Ca2+`, `Mg2+`), Daniell cell electrochemistry (Nernst equation), and paper chromatography (`Rf` value).
 
 ## Conclusion
 Phase 2 implementation provides a solid RAG-backed chemistry tutor utilizing local scoring retrieval and live LLM APIs.

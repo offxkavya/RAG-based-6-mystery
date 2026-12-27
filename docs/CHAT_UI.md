@@ -6,7 +6,9 @@ Messages contain a role ('user' | 'assistant'), text content, optional citations
 ## Layout Design
 The AI Assistant panel is a modern glassmorphic chat container that includes a header, optional API configuration settings, a messages feed, and input footer.
 ## API Key Configurations
-Allows optional connection to generative models (OpenAI or Gemini Flash) using keys stored locally in the browser's localStorage.
+Allows optional connection to generative models (OpenAI `gpt-4o-mini` or Gemini `gemini-2.5-flash`) using keys stored locally in the browser's `localStorage`. Includes a live provider status badge, one-click key clearing, and chat history reset.
+## NLP Command Integration
+Before querying the RAG index, messages pass through `parseNaturalLanguageInput`. High-confidence action commands (e.g., `test for nickel`, `brown ring test`, `heat the vessel`, `start titration`) execute directly on the active lab bench with safety checks and display an action badge.
 ## Local Storage Keys
 - 'chem_assistant_api_key': API token
 - 'chem_assistant_api_provider': Selected model provider

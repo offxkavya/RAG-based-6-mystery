@@ -20,8 +20,13 @@ Prompts request the user to clarify if they meant SO4(2-) or SO3(2-), and NO3(-)
 ## 8. Query Type Inference
 Confidence score determines if the query is an experimental action or a RAG question.
 - 'test for lead' -> maps to adding Pb(NO3)2 and HCl
-- 'test for copper' -> maps to adding CuSO4 and NH4OH
+- 'test for copper' -> maps to adding CuSO4 and excess NH4OH
+- 'test for nickel' / 'dmg test' -> maps to NiSO4, NH4OH, and DMG reagent
+- 'lake test' -> maps to AlCl3, blue litmus, and NH4OH
+- 'brown ring test' -> maps to KNO3, FeSO4, and conc. H2SO4
+- 'biuret test' / 'fehling test' -> maps to organic test reagent bundles
 - 'test for chloride' -> maps to adding NaCl and AgNO3
+- 'start titration' -> configures KMnO4 vs Mohr's salt beaker and opens stopcock
 
 NLP Parser provides mapping of text inputs to simulated reactions with high safety bounds.
 ## 9. Reaction Reasoning Engine

@@ -6,6 +6,10 @@ Checks hazard flags: isSafe, dangerLevel, hazardTitle, explanation, precautions.
 ## 2. Incompatible Chemicals Table
 - conc. sulfuric acid + water -> extreme heat (hydration risk)
 - ferrocyanides + strong acids -> toxic HCN release
+- heated phenol + conc. HNO3 -> rapid exothermic nitration
+- KMnO4 + HCl -> toxic Cl2 gas release (invalidates redox titration)
+- bromide / iodide + conc. H2SO4 -> corrosive Br2 / irritating I2 vapors
+- chromate (Cr VI) -> low-danger heavy metal handling advisory
 ## 3. Hydration Hazard
 Mixing water into concentrated sulfuric acid causes instantaneous steam pockets and acid splattering.
 Always add acid to water slowly with constant stirring.
