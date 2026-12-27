@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "test": "rolldown tests/core.test.ts --format esm --platform node --external 'node:*' --external jspdf --file node_modules/.tmp/core.test.mjs && node --test node_modules/.tmp/core.test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

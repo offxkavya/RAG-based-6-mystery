@@ -230,9 +230,10 @@ export function searchKnowledgeBase(query: string): RagResponse {
     return { doc, score };
   });
 
-  // Sort by score
+  // Sort by score (require meaningful overlap so stray words don't trigger false matches)
+  const MIN_RELEVANCE_SCORE = 4;
   const results = scoredDocs
-    .filter(item => item.score > 0)
+    .filter(item => item.score >= MIN_RELEVANCE_SCORE)
     .sort((a, b) => b.score - a.score)
     .map(item => item.doc);
 
