@@ -43,7 +43,7 @@ export const QuizPanel: React.FC<QuizPanelProps> = ({
         particleCount: 40,
         spread: 45,
         origin: { y: 0.8 },
-        colors: ['#0f6e6e', '#15803d', '#1d4ed8']
+        colors: ['#2f9e6f', '#4ade80', '#6ea8dc']
       });
     } else {
       setStreak(0);
@@ -85,7 +85,7 @@ export const QuizPanel: React.FC<QuizPanelProps> = ({
         flexDirection: 'column',
         height: '100%',
         padding: '16px',
-        background: '#ffffff',
+        background: 'var(--bg-surface)',
         overflowY: 'auto'
       }}
     >
@@ -164,7 +164,7 @@ export const QuizPanel: React.FC<QuizPanelProps> = ({
         <div style={{ display: 'flex', flexDirection: 'column', gap: '7px', marginTop: '14px' }}>
           {currentQuestion.options.map((opt, idx) => {
             let border = '1px solid var(--border-subtle)';
-            let bg = '#ffffff';
+            let bg = 'var(--bg-surface)';
             let textColor = 'var(--text-primary)';
             let cursor: React.CSSProperties['cursor'] = 'pointer';
 
@@ -179,7 +179,7 @@ export const QuizPanel: React.FC<QuizPanelProps> = ({
                 bg = 'var(--danger-tint)';
                 textColor = 'var(--danger)';
               } else {
-                bg = '#ffffff';
+                bg = 'var(--bg-surface)';
                 textColor = 'var(--text-muted)';
               }
             }
@@ -222,7 +222,7 @@ export const QuizPanel: React.FC<QuizPanelProps> = ({
               marginTop: '12px',
               padding: '10px 12px',
               borderRadius: '7px',
-              background: '#ffffff',
+              background: 'var(--bg-surface)',
               border: '1px solid var(--border-subtle)',
               borderLeft: `3px solid ${selectedOption === currentQuestion.correctAnswerIndex ? 'var(--safe)' : 'var(--danger)'}`,
               fontSize: '12.5px',

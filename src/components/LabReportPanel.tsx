@@ -63,7 +63,7 @@ export const LabReportPanel: React.FC<LabReportPanelProps> = ({
         height: '100%',
         overflowY: 'auto',
         padding: '16px',
-        background: '#ffffff'
+        background: 'var(--bg-surface)'
       }}
     >
       {/* Header */}

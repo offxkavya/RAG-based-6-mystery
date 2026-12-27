@@ -161,7 +161,7 @@ export const AiAssistant: React.FC<AiAssistantProps> = ({ onExecuteCommand }) =>
         flexDirection: 'column',
         height: '100%',
         padding: '16px',
-        background: '#ffffff',
+        background: 'var(--bg-surface)',
         overflow: 'hidden'
       }}
     >
@@ -193,7 +193,7 @@ export const AiAssistant: React.FC<AiAssistantProps> = ({ onExecuteCommand }) =>
             style={{
               padding: '6px',
               borderRadius: '6px',
-              background: showConfig ? 'var(--primary-tint)' : '#ffffff',
+              background: showConfig ? 'var(--primary-tint)' : 'var(--bg-subtle)',
               border: `1px solid ${showConfig ? 'var(--primary-border)' : 'var(--border-subtle)'}`,
               color: showConfig ? 'var(--primary)' : 'var(--text-muted)'
             }}

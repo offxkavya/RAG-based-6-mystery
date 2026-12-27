@@ -71,7 +71,7 @@ export const ApparatusControls: React.FC<ApparatusControlsProps> = ({
           style={{
             padding: '9px 10px',
             fontSize: '12.5px',
-            background: isStirring ? 'var(--secondary-tint)' : '#ffffff',
+            background: isStirring ? 'var(--secondary-tint)' : 'var(--bg-subtle)',
             borderColor: isStirring ? 'var(--secondary-border)' : 'var(--border-subtle)',
             color: isStirring ? 'var(--secondary)' : 'var(--text-primary)'
           }}
@@ -85,7 +85,7 @@ export const ApparatusControls: React.FC<ApparatusControlsProps> = ({
           style={{
             padding: '9px 10px',
             fontSize: '12.5px',
-            background: isHeating ? 'var(--danger-tint)' : '#ffffff',
+            background: isHeating ? 'var(--danger-tint)' : 'var(--bg-subtle)',
             borderColor: isHeating ? 'var(--danger-border)' : 'var(--border-subtle)',
             color: isHeating ? 'var(--danger)' : 'var(--text-primary)'
           }}
@@ -128,7 +128,7 @@ export const ApparatusControls: React.FC<ApparatusControlsProps> = ({
               height: '20px',
               padding: '2px',
               borderRadius: '999px',
-              background: useExcess ? 'var(--primary)' : '#d1d5db',
+              background: useExcess ? 'var(--primary)' : '#2f473d',
               border: 'none',
               display: 'flex',
               alignItems: 'center',

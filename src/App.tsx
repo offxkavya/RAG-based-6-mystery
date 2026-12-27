@@ -205,7 +205,7 @@ export const App: React.FC = () => {
           particleCount: 65,
           spread: 60,
           origin: { y: 0.6 },
-          colors: ['#0f6e6e', '#15803d', '#1d4ed8']
+          colors: ['#2f9e6f', '#4ade80', '#6ea8dc']
         });
       }
     }, 600);
@@ -384,7 +384,7 @@ export const App: React.FC = () => {
       const outcome = evaluateReaction(mergedChems, vesselTemperature, nextActions, titrateVolume);
       if (outcome.identifiedIon && outcome.identifiedIon !== lastCelebratedIonRef.current) {
         lastCelebratedIonRef.current = outcome.identifiedIon;
-        confetti({ particleCount: 65, spread: 60, origin: { y: 0.6 }, colors: ['#0f6e6e', '#15803d', '#1d4ed8'] });
+        confetti({ particleCount: 65, spread: 60, origin: { y: 0.6 }, colors: ['#2f9e6f', '#4ade80', '#6ea8dc'] });
       }
       return `${label} Observation: ${outcome.inference}`;
     }
@@ -458,7 +458,7 @@ export const App: React.FC = () => {
               fontWeight: 500,
               padding: '4px 10px',
               borderRadius: '999px',
-              background: activeCount > 0 ? 'var(--primary-tint)' : '#ffffff',
+              background: activeCount > 0 ? 'var(--primary-tint)' : 'var(--bg-surface)',
               border: `1px solid ${activeCount > 0 ? 'var(--primary-border)' : 'var(--border-subtle)'}`,
               color: activeCount > 0 ? 'var(--primary)' : 'var(--text-muted)'
             }}
@@ -490,7 +490,7 @@ export const App: React.FC = () => {
             flex: 1,
             minHeight: '300px',
             position: 'relative',
-            background: '#ffffff',
+            background: 'var(--bg-surface)',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
@@ -505,7 +505,7 @@ export const App: React.FC = () => {
               top: '12px',
               right: '12px',
               display: 'inline-flex',
-              background: 'var(--bg-subtle)',
+              background: 'var(--bg-main)',
               padding: '3px',
               borderRadius: '7px',
               border: '1px solid var(--border-subtle)',
@@ -523,10 +523,9 @@ export const App: React.FC = () => {
                     fontWeight: active ? 600 : 500,
                     padding: '4px 10px',
                     borderRadius: '5px',
-                    background: active ? '#ffffff' : 'transparent',
+                    background: active ? 'var(--bg-subtle)' : 'transparent',
                     color: active ? 'var(--text-primary)' : 'var(--text-muted)',
-                    border: active ? '1px solid var(--border-subtle)' : '1px solid transparent',
-                    boxShadow: active ? '0 1px 1px rgba(15, 23, 42, 0.04)' : 'none',
+                    border: active ? '1px solid var(--border-strong)' : '1px solid transparent',
                     textTransform: 'capitalize'
                   }}
                 >
@@ -687,7 +686,7 @@ export const App: React.FC = () => {
           flexDirection: 'column',
           height: '100%',
           overflow: 'hidden',
-          background: '#ffffff',
+          background: 'var(--bg-surface)',
           borderLeft: '1px solid var(--border-subtle)'
         }}
       >

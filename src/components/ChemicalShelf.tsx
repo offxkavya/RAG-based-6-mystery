@@ -60,7 +60,7 @@ export const ChemicalShelf: React.FC<ChemicalShelfProps> = ({
         flexDirection: 'column',
         height: '100%',
         padding: '16px',
-        background: '#ffffff',
+        background: 'var(--bg-surface)',
         borderRight: '1px solid var(--border-subtle)',
         overflow: 'hidden'
       }}
@@ -199,7 +199,7 @@ export const ChemicalShelf: React.FC<ChemicalShelfProps> = ({
               style={{
                 padding: '9px 10px',
                 borderRadius: '7px',
-                background: isSelected ? 'var(--primary-tint)' : '#ffffff',
+                background: isSelected ? 'var(--primary-tint)' : 'transparent',
                 border: `1px solid ${isSelected ? 'var(--primary-border)' : 'transparent'}`,
                 cursor: 'pointer',
                 display: 'flex',
@@ -211,7 +211,7 @@ export const ChemicalShelf: React.FC<ChemicalShelfProps> = ({
                 if (!isSelected) e.currentTarget.style.background = 'var(--bg-subtle)';
               }}
               onMouseLeave={(e) => {
-                if (!isSelected) e.currentTarget.style.background = '#ffffff';
+                if (!isSelected) e.currentTarget.style.background = 'transparent';
               }}
             >
               {/* Flat color swatch */}
@@ -221,7 +221,7 @@ export const ChemicalShelf: React.FC<ChemicalShelfProps> = ({
                   height: '14px',
                   borderRadius: '50%',
                   background: dotColor,
-                  border: '1px solid rgba(15, 23, 42, 0.2)',
+                  border: '1px solid rgba(237, 243, 239, 0.25)',
                   flexShrink: 0
                 }}
               />

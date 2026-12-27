@@ -13,23 +13,23 @@ interface VesselRendererProps {
 }
 
 /**
- * Ensures clear/white liquids remain clearly visible on a light lab canvas.
+ * Ensures clear liquids remain visibly distinct against the dark green lab stage.
  */
 function resolveLiquidColor(raw: string): string {
-  if (!raw) return 'rgba(148, 163, 184, 0.28)';
+  if (!raw) return 'rgba(180, 212, 200, 0.22)';
   const normalized = raw.trim().toLowerCase();
   if (normalized.startsWith('rgba(255, 255, 255') || normalized.startsWith('rgba(240, 240, 250') || normalized.startsWith('rgba(230, 230, 240')) {
-    return 'rgba(186, 214, 235, 0.45)';
+    return 'rgba(186, 222, 210, 0.26)';
   }
   if (normalized === '#ffffff' || normalized === '#f8fafc' || normalized === '#f3f4f6') {
-    return 'rgba(203, 213, 225, 0.55)';
+    return 'rgba(226, 238, 232, 0.65)';
   }
   return raw;
 }
 
-function isLightColor(raw: string): boolean {
+function isDarkColor(raw: string): boolean {
   const n = raw.trim().toLowerCase();
-  return n === '#ffffff' || n === '#f8fafc' || n === '#f3f4f6' || n === '#e5e7eb' || n === '#fef08a' || n === '#cbd5e1' || n === '#a7f3d0';
+  return n === '#111827' || n === '#1f2937' || n === '#78350f' || n === '#7c2d12' || n === '#7f1d1d' || n === '#1e3a8a';
 }
 
 export const VesselRenderer: React.FC<VesselRendererProps> = ({
@@ -124,7 +124,7 @@ export const VesselRenderer: React.FC<VesselRendererProps> = ({
         ctx.fill();
 
         // Inner blue cone
-        ctx.fillStyle = '#2563eb';
+        ctx.fillStyle = '#3b82f6';
         ctx.beginPath();
         ctx.moveTo(fx - 7, fy);
         ctx.quadraticCurveTo(fx - 5, fy - 12, fx + wiggle * 0.5, fy - 19);
@@ -136,7 +136,7 @@ export const VesselRenderer: React.FC<VesselRendererProps> = ({
 
       // 2. Glassware container soft background fill
       ctx.save();
-      ctx.fillStyle = 'rgba(241, 245, 249, 0.55)';
+      ctx.fillStyle = 'rgba(237, 243, 239, 0.05)';
       ctx.beginPath();
       if (type === 'test_tube') {
         ctx.moveTo(14, 14);
@@ -194,7 +194,7 @@ export const VesselRenderer: React.FC<VesselRendererProps> = ({
         ctx.fill();
 
         // Crisp meniscus line
-        ctx.strokeStyle = 'rgba(15, 23, 42, 0.22)';
+        ctx.strokeStyle = 'rgba(237, 243, 239, 0.4)';
         ctx.lineWidth = 1.25;
         ctx.beginPath();
         ctx.moveTo(14, topY);
@@ -204,7 +204,7 @@ export const VesselRenderer: React.FC<VesselRendererProps> = ({
         // Animated glass stirring rod
         if (isStirring && type !== 'burette') {
           const rodOffset = Math.sin(Date.now() * 0.015) * 14;
-          ctx.strokeStyle = '#64748b';
+          ctx.strokeStyle = 'rgba(215, 230, 222, 0.72)';
           ctx.lineWidth = 2.5;
           ctx.beginPath();
           ctx.moveTo(width / 2 + rodOffset * 0.45, 4);
@@ -226,10 +226,10 @@ export const VesselRenderer: React.FC<VesselRendererProps> = ({
 
           bubbles.current.forEach((b, index) => {
             ctx.globalAlpha = b.opacity;
-            ctx.fillStyle = '#ffffff';
+            ctx.fillStyle = 'rgba(237, 243, 239, 0.5)';
             ctx.strokeStyle = outcome.gas.color && !outcome.gas.color.includes('255, 255, 255')
               ? outcome.gas.color
-              : '#64748b';
+              : 'rgba(237, 243, 239, 0.75)';
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
@@ -254,10 +254,10 @@ export const VesselRenderer: React.FC<VesselRendererProps> = ({
           ctx.globalAlpha = 1;
         } else if (outcome.precipitate.present) {
           precipitateParticles.current.forEach(p => {
-            const pale = isLightColor(p.color);
+            const dark = isDarkColor(p.color);
             ctx.fillStyle = p.color;
-            ctx.strokeStyle = pale ? 'rgba(71, 85, 105, 0.45)' : 'rgba(15, 23, 42, 0.15)';
-            ctx.lineWidth = pale ? 0.8 : 0.4;
+            ctx.strokeStyle = dark ? 'rgba(237, 243, 239, 0.28)' : 'rgba(15, 23, 20, 0.15)';
+            ctx.lineWidth = dark ? 0.7 : 0.4;
             ctx.beginPath();
 
             if (outcome.precipitate.type === 'gelatinous') {
@@ -296,7 +296,7 @@ export const VesselRenderer: React.FC<VesselRendererProps> = ({
         if (outcome.gas.present || temperatureRef.current > 70) {
           ctx.save();
           const coloredGas = outcome.gas.present && outcome.gas.color && !outcome.gas.color.includes('255, 255, 255');
-          const vaporColor = coloredGas ? outcome.gas.color : '#94a3b8';
+          const vaporColor = coloredGas ? outcome.gas.color : '#cbd8d1';
           const t = Date.now() * 0.0022;
           for (let i = 0; i < 4; i++) {
             const vx = width / 2 + Math.sin(t + i * 1.7) * 16;
@@ -314,7 +314,7 @@ export const VesselRenderer: React.FC<VesselRendererProps> = ({
       }
 
       // 6. Glassware outline & graduation marks
-      ctx.strokeStyle = '#475569';
+      ctx.strokeStyle = '#7e9b8e';
       ctx.lineWidth = 2;
 
       if (type === 'test_tube') {
@@ -342,8 +342,8 @@ export const VesselRenderer: React.FC<VesselRendererProps> = ({
         ctx.lineTo(width - 9, 10);
         ctx.stroke();
 
-        ctx.strokeStyle = '#94a3b8';
-        ctx.fillStyle = '#64748b';
+        ctx.strokeStyle = 'rgba(181, 199, 190, 0.45)';
+        ctx.fillStyle = 'rgba(181, 199, 190, 0.72)';
         ctx.lineWidth = 1;
         ctx.font = '9px "IBM Plex Mono", monospace';
         [20, 40, 60, 80].forEach((mark, i) => {
@@ -367,10 +367,10 @@ export const VesselRenderer: React.FC<VesselRendererProps> = ({
         ctx.stroke();
 
         // Stopcock bar
-        ctx.fillStyle = '#0f6e6e';
+        ctx.fillStyle = '#2f9e6f';
         ctx.fillRect(width / 2 - 14, height - 30, 28, 4);
 
-        ctx.strokeStyle = '#94a3b8';
+        ctx.strokeStyle = 'rgba(181, 199, 190, 0.55)';
         ctx.lineWidth = 1;
         for (let t = 22; t < height - 42; t += 14) {
           ctx.beginPath();
@@ -430,15 +430,15 @@ export const VesselRenderer: React.FC<VesselRendererProps> = ({
             right: '-32px',
             top: '36%',
             transform: 'translateY(-50%)',
-            background: '#ffffff',
-            border: '1px solid #e2e5ea',
+            background: 'var(--bg-main)',
+            border: '1px solid var(--border-subtle)',
             borderRadius: '8px',
             padding: '8px 6px',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
             gap: '6px',
-            boxShadow: '0 1px 2px rgba(15, 23, 42, 0.06)',
+            boxShadow: '0 1px 2px rgba(0, 0, 0, 0.25)',
             pointerEvents: 'none'
           }}
         >
@@ -446,7 +446,7 @@ export const VesselRenderer: React.FC<VesselRendererProps> = ({
             style={{
               width: '4px',
               height: '58px',
-              background: '#e5e7eb',
+              background: '#2a3f36',
               borderRadius: '999px',
               position: 'relative',
               overflow: 'hidden'
@@ -458,12 +458,12 @@ export const VesselRenderer: React.FC<VesselRendererProps> = ({
                 bottom: 0,
                 width: '100%',
                 height: `${Math.min(100, Math.max(10, ((temperature - 20) / 80) * 100))}%`,
-                background: temperature > 50 ? '#b91c1c' : '#0f6e6e',
+                background: temperature > 50 ? '#ef4444' : '#2f9e6f',
                 transition: 'height 0.4s ease, background-color 0.4s ease'
               }}
             />
           </div>
-          <span style={{ fontSize: '10px', fontWeight: 600, fontFamily: 'var(--mono)', fontVariantNumeric: 'tabular-nums', color: '#171a1f' }}>
+          <span style={{ fontSize: '10px', fontWeight: 600, fontFamily: 'var(--mono)', fontVariantNumeric: 'tabular-nums', color: 'var(--text-primary)' }}>
             {Math.round(temperature)}°C
           </span>
         </div>

@@ -5,56 +5,55 @@
   line-height: 1.5;
   font-weight: 400;
 
-  color-scheme: light;
-  color: #171a1f;
-  background-color: #f6f7f9;
+  color-scheme: dark;
+  color: #edf3ef;
+  background-color: #121c18;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  /* Light Lab Palette — flat surfaces, no gradients */
-  --bg-main: #f6f7f9;
-  --bg-surface: #ffffff;
-  --bg-subtle: #f1f3f5;
-  --bg-hover: #eaedf1;
-  --border-subtle: #e2e5ea;
-  --border-strong: #cbd2db;
+  /* Flat Dark Chemistry Green Palette — no gradients, no glows */
+  --bg-main: #121c18;
+  --bg-surface: #182520;
+  --bg-subtle: #1f3029;
+  --bg-hover: #243830;
+  --border-subtle: #2a3f36;
+  --border-strong: #3a564a;
 
-  --text-primary: #171a1f;
-  --text-secondary: #4b5563;
-  --text-muted: #6b7280;
+  --text-primary: #edf3ef;
+  --text-secondary: #b5c7be;
+  --text-muted: #839c90;
 
-  /* Restrained Laboratory Teal Accent */
-  --primary: #0f6e6e;
-  --primary-hover: #0b5858;
-  --primary-tint: #e8f3f3;
-  --primary-border: #b4d8d8;
+  /* Reagent Emerald Accent */
+  --primary: #2f9e6f;
+  --primary-hover: #26865d;
+  --primary-tint: #1b382b;
+  --primary-border: #2f5e48;
 
-  --secondary: #1d4ed8;
-  --secondary-tint: #eff6ff;
-  --secondary-border: #bfdbfe;
+  --secondary: #6ea8dc;
+  --secondary-tint: #1b2c3b;
+  --secondary-border: #2f4d66;
 
   /* Semantic Colors */
-  --safe: #15803d;
-  --safe-tint: #f0fdf4;
-  --safe-border: #bbf7d0;
+  --safe: #4ade80;
+  --safe-tint: #163022;
+  --safe-border: #27583a;
 
-  --warning: #b45309;
-  --warning-tint: #fffbeb;
-  --warning-border: #fde68a;
+  --warning: #f59e0b;
+  --warning-tint: #2e2412;
+  --warning-border: #59441d;
 
-  --danger: #b91c1c;
-  --danger-tint: #fef2f2;
-  --danger-border: #fecaca;
+  --danger: #f87171;
+  --danger-tint: #311b1b;
+  --danger-border: #632f2f;
 
   --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Aliases used across components */
-  --glass-bg: #ffffff;
-  --glass-border: #e2e5ea;
-  --glass-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --glass-bg: #182520;
+  --glass-border: #2a3f36;
+  --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
 * {
@@ -62,7 +61,7 @@
   margin: 0;
   padding: 0;
   scrollbar-width: thin;
-  scrollbar-color: #cbd2db transparent;
+  scrollbar-color: #2f473d transparent;
 }
 
 ::-webkit-scrollbar {
@@ -73,11 +72,11 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd2db;
+  background: #2f473d;
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #9ca3af;
+  background: #406053;
 }
 
 body {
@@ -92,7 +91,7 @@ code {
   font-family: var(--mono);
 }
 
-/* Flat crisp card utility */
+/* Flat card utility */
 .glass-panel {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
@@ -102,7 +101,7 @@ code {
 
 /* Inputs */
 input, select, textarea {
-  background: #ffffff;
+  background: var(--bg-main);
   border: 1px solid var(--border-subtle);
   border-radius: 7px;
   color: var(--text-primary);
@@ -115,12 +114,12 @@ input, select, textarea {
 
 input::placeholder,
 textarea::placeholder {
-  color: #9ca3af;
+  color: #6b8579;
 }
 
 input:focus, select:focus, textarea:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(15, 110, 110, 0.12);
+  box-shadow: 0 0 0 3px rgba(47, 158, 111, 0.18);
 }
 
 /* Buttons */
@@ -161,12 +160,12 @@ textarea:focus-visible {
 }
 
 .btn-secondary {
-  background: #ffffff;
+  background: var(--bg-subtle);
   color: var(--text-primary);
   border: 1px solid var(--border-subtle);
 }
 .btn-secondary:hover:not(:disabled) {
-  background: var(--bg-subtle);
+  background: var(--bg-hover);
   border-color: var(--border-strong);
 }
 
@@ -176,23 +175,23 @@ textarea:focus-visible {
   border: 1px solid var(--danger-border);
 }
 .btn-danger-soft:hover:not(:disabled) {
-  background: #fee2e2;
-  border-color: #fca5a5;
+  background: #3d2121;
+  border-color: #7c3838;
 }
 
 .preset-btn {
   font-size: 12px;
   font-weight: 500;
   padding: 5px 10px;
-  background: #ffffff;
+  background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
   border-radius: 6px;
 }
 .preset-btn:hover {
-  border-color: var(--primary);
+  border-color: var(--primary-border);
   background: var(--primary-tint);
-  color: var(--primary);
+  color: #86efac;
 }
 
 /* Utilities */
