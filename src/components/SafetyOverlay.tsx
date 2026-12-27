@@ -28,6 +28,8 @@ export const SafetyOverlay: React.FC<SafetyOverlayProps> = ({
 
   const isHighDanger = report.dangerLevel === 'high';
   const color = isHighDanger ? 'var(--danger)' : 'var(--warning)';
+  const tint = isHighDanger ? 'var(--danger-tint)' : 'var(--warning-tint)';
+  const border = isHighDanger ? 'var(--danger-border)' : 'var(--warning-border)';
 
   return (
     <div
@@ -40,8 +42,7 @@ export const SafetyOverlay: React.FC<SafetyOverlayProps> = ({
         left: 0,
         width: '100vw',
         height: '100vh',
-        background: 'rgba(5, 7, 18, 0.85)',
-        backdropFilter: 'blur(8px)',
+        background: 'rgba(15, 23, 42, 0.35)',
         zIndex: 9999,
         display: 'flex',
         alignItems: 'center',
@@ -50,64 +51,71 @@ export const SafetyOverlay: React.FC<SafetyOverlayProps> = ({
       }}
     >
       <div
-        className="glass-panel"
         style={{
-          maxWidth: '550px',
+          maxWidth: '520px',
           width: '100%',
-          border: `2px solid ${color}`,
-          boxShadow: `0 0 30px ${color}33`,
+          background: '#ffffff',
+          border: `1px solid ${border}`,
+          borderTop: `3px solid ${color}`,
+          borderRadius: '10px',
+          boxShadow: '0 20px 40px rgba(15, 23, 42, 0.14)',
           padding: '24px',
           display: 'flex',
           flexDirection: 'column',
-          gap: '16px',
-          animation: 'shake 0.5s ease'
+          gap: '16px'
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <div
             style={{
-              background: `${color}15`,
-              borderRadius: '50%',
-              padding: '10px',
+              background: tint,
+              border: `1px solid ${border}`,
+              borderRadius: '8px',
+              padding: '9px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center'
             }}
           >
             {isHighDanger ? (
-              <AlertOctagon size={32} style={{ color }} />
+              <AlertOctagon size={24} style={{ color }} />
             ) : (
-              <ShieldAlert size={32} style={{ color }} />
+              <ShieldAlert size={24} style={{ color }} />
             )}
           </div>
           <div>
             <span
               style={{
-                fontSize: '10px',
-                fontWeight: 'bold',
+                fontSize: '11px',
+                fontWeight: 600,
                 textTransform: 'uppercase',
-                letterSpacing: '1px',
+                letterSpacing: '0.06em',
                 color
               }}
             >
-              {report.dangerLevel} Hazard Warning
+              {report.dangerLevel} hazard warning
             </span>
-            <h3 id="safety-overlay-title" style={{ fontSize: '18px', fontWeight: 'bold', color: '#f1f5f9', marginTop: '2px' }}>
+            <h3 id="safety-overlay-title" style={{ fontSize: '17px', fontWeight: 600, color: 'var(--text-primary)', marginTop: '2px' }}>
               {report.hazardTitle || 'Dangerous Chemical Combination'}
             </h3>
           </div>
         </div>
 
-        <p style={{ fontSize: '13px', color: '#cbd5e1', lineHeight: '1.5', margin: '4px 0' }}>
+        <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
           {report.explanation}
         </p>
 
         {report.precautions && report.precautions.length > 0 && (
-          <div style={{ background: 'rgba(255,255,255,0.02)', padding: '12px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)' }}>
-            <span style={{ fontSize: '11px', fontWeight: 'bold', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-              Real-World Safety Protocols:
-            </span>
-            <ul style={{ paddingLeft: '18px', fontSize: '12px', color: '#cbd5e1', display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '6px' }}>
+          <div
+            style={{
+              background: 'var(--bg-main)',
+              padding: '12px 14px',
+              borderRadius: '8px',
+              border: '1px solid var(--border-subtle)'
+            }}
+          >
+            <span className="section-label">Safety Protocols</span>
+            <ul style={{ paddingLeft: '18px', fontSize: '12.5px', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '5px', marginTop: '6px' }}>
               {report.precautions.map((prec, i) => (
                 <li key={i}>{prec}</li>
               ))}
@@ -115,50 +123,24 @@ export const SafetyOverlay: React.FC<SafetyOverlayProps> = ({
           </div>
         )}
 
-        <div style={{ display: 'flex', gap: '12px', marginTop: '8px', width: '100%' }}>
-          {/* Option 1: Revert/Reset - SAFE */}
+        <div style={{ display: 'flex', gap: '10px', marginTop: '4px' }}>
           <button
             onClick={onReset}
             className="btn-primary"
-            style={{
-              flex: 1,
-              background: 'rgba(16, 185, 129, 0.15)',
-              borderColor: 'var(--safe)',
-              borderWidth: '1px',
-              color: 'var(--safe)',
-              boxShadow: 'none'
-            }}
-            onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(16, 185, 129, 0.25)'}
-            onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(16, 185, 129, 0.15)'}
+            style={{ flex: 1, padding: '9px 14px', fontSize: '13px' }}
           >
-            <RotateCcw size={16} /> Revert Action (Safe)
+            <RotateCcw size={15} /> Reset Vessel (Safe)
           </button>
 
-          {/* Option 2: Proceed - DANGER (Simulation only) */}
           <button
             onClick={onDismiss}
-            className="btn-secondary"
-            style={{
-              flex: 1,
-              borderColor: 'rgba(239, 68, 68, 0.3)',
-              color: '#f87171',
-              background: 'rgba(239, 68, 68, 0.05)'
-            }}
-            onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(239, 68, 68, 0.12)'}
-            onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(239, 68, 68, 0.05)'}
+            className="btn-danger-soft"
+            style={{ flex: 1, padding: '9px 14px', fontSize: '13px' }}
           >
-            <Play size={16} /> {hasPendingAction ? 'Proceed in Simulation' : 'Continue Safely'}
+            <Play size={15} /> {hasPendingAction ? 'Proceed in Simulation' : 'Continue'}
           </button>
         </div>
       </div>
-
-      <style>{`
-        @keyframes shake {
-          0%, 100% { transform: translateX(0); }
-          10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
-          20%, 40%, 60%, 80% { transform: translateX(4px); }
-        }
-      `}</style>
     </div>
   );
 };

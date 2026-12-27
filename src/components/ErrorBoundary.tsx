@@ -40,8 +40,8 @@ export class ErrorBoundary extends React.Component<
             alignItems: 'center',
             justifyContent: 'center',
             padding: '24px',
-            background: 'radial-gradient(circle at 50% 0%, #111835 0%, #060814 80%)',
-            color: '#f8fafc'
+            background: '#f6f7f9',
+            color: '#171a1f'
           }}
         >
           <div
@@ -54,13 +54,13 @@ export class ErrorBoundary extends React.Component<
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
-              gap: '14px',
-              borderColor: 'rgba(239, 68, 68, 0.4)'
+              gap: '12px',
+              borderColor: '#fecaca'
             }}
           >
-            <AlertTriangle size={36} style={{ color: 'var(--danger)' }} />
-            <h1 style={{ fontSize: '20px', fontWeight: 700 }}>Lab Session Interrupted</h1>
-            <p style={{ fontSize: '13px', color: '#94a3b8', lineHeight: 1.5 }}>
+            <AlertTriangle size={32} style={{ color: '#b91c1c' }} />
+            <h1 style={{ fontSize: '18px', fontWeight: 600 }}>Lab Session Interrupted</h1>
+            <p style={{ fontSize: '13px', color: '#4b5563', lineHeight: 1.5 }}>
               {this.state.message}
             </p>
             <button onClick={this.handleReload} className="btn-primary" style={{ marginTop: '6px' }}>

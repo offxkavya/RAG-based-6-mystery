@@ -17,14 +17,11 @@ interface AiAssistantProps {
   onExecuteCommand?: (command: ParseResult) => string | void;
 }
 
-/**
- * AiAssistant chat interface container with NLP lab action integration
- */
 export const AiAssistant: React.FC<AiAssistantProps> = ({ onExecuteCommand }) => {
   const [messages, setMessages] = useState<Message[]>([
     {
       role: 'assistant',
-      content: 'Hello! I am your AI Chemistry Lab Assistant. Ask me any Class 12 practical question, or type a lab command like "test for lead", "brown ring test", or "heat the vessel".',
+      content: 'Ask any Class 12 practical chemistry question, or type a command such as "test for lead", "brown ring test", or "heat the vessel".',
       suggestions: [
         'How do I test for Lead (Pb2+) ions?',
         'Test for nickel',
@@ -35,10 +32,9 @@ export const AiAssistant: React.FC<AiAssistantProps> = ({ onExecuteCommand }) =>
   ]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  
-  // API Key Settings
+
   const [apiKey, setApiKey] = useState(() => localStorage.getItem('chem_assistant_api_key') || '');
-  const [apiProvider, setApiProvider] = useState<'openai' | 'gemini'>(() => 
+  const [apiProvider, setApiProvider] = useState<'openai' | 'gemini'>(() =>
     (localStorage.getItem('chem_assistant_api_provider') as 'openai' | 'gemini') || 'openai'
   );
   const [showConfig, setShowConfig] = useState(false);
@@ -46,7 +42,6 @@ export const AiAssistant: React.FC<AiAssistantProps> = ({ onExecuteCommand }) =>
   const chatEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Smooth scroll down to newest message
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
@@ -73,7 +68,7 @@ export const AiAssistant: React.FC<AiAssistantProps> = ({ onExecuteCommand }) =>
     setMessages([
       {
         role: 'assistant',
-        content: 'Chat cleared. Ask any Class 12 chemistry practical question or type a lab command (e.g., "test for copper", "heat the vessel").',
+        content: 'Chat cleared. Ask a Class 12 chemistry question or run a lab command.',
         suggestions: [
           'How do I test for Lead (Pb2+) ions?',
           'Test for nickel',
@@ -85,7 +80,6 @@ export const AiAssistant: React.FC<AiAssistantProps> = ({ onExecuteCommand }) =>
   };
 
   const handleSend = async (textToSend: string) => {
-    // Do not process empty inputs
     if (!textToSend.trim()) return;
 
     const userMessage: Message = { role: 'user', content: textToSend };
@@ -94,7 +88,6 @@ export const AiAssistant: React.FC<AiAssistantProps> = ({ onExecuteCommand }) =>
     setLoading(true);
 
     try {
-      // 1. Run NLP parser to detect lab commands or ambiguities
       const parsed = parseNaturalLanguageInput(textToSend);
 
       if (parsed.clarificationNeeded) {
@@ -111,8 +104,8 @@ export const AiAssistant: React.FC<AiAssistantProps> = ({ onExecuteCommand }) =>
           .map(id => CHEMICAL_DATABASE[id]?.name || id)
           .join(', ');
         const defaultReply = chemNames
-          ? `Executed **${parsed.action.toUpperCase()}** on the lab bench using: ${chemNames}.`
-          : `Executed **${parsed.action.toUpperCase()}** command on the lab bench.`;
+          ? `Executed ${parsed.action.toUpperCase()} on the lab bench using: ${chemNames}.`
+          : `Executed ${parsed.action.toUpperCase()} command on the lab bench.`;
 
         setMessages(prev => [...prev, {
           role: 'assistant',
@@ -128,19 +121,16 @@ export const AiAssistant: React.FC<AiAssistantProps> = ({ onExecuteCommand }) =>
       let suggestions: string[] = [];
 
       if (apiKey) {
-        // Call live LLM (grounded in context inside the service)
         responseContent = await getLiveAiResponse(
           textToSend,
           messages.map(m => ({ role: m.role, content: m.content })),
           apiKey,
           apiProvider
         );
-        // Extract local matching doc for basic suggestions/citations
         const localDoc = searchKnowledgeBase(textToSend);
         citations = localDoc.citations;
         suggestions = localDoc.suggestedQuestions;
       } else {
-        // Fallback to local RAG
         const localResult = searchKnowledgeBase(textToSend);
         responseContent = localResult.answer;
         citations = localResult.citations;
@@ -166,36 +156,33 @@ export const AiAssistant: React.FC<AiAssistantProps> = ({ onExecuteCommand }) =>
 
   return (
     <div
-      className="glass-panel"
       style={{
         display: 'flex',
         flexDirection: 'column',
         height: '100%',
         padding: '16px',
+        background: '#ffffff',
         overflow: 'hidden'
       }}
     >
       {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid rgba(255,255,255,0.05)', paddingBottom: '10px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', paddingBottom: '10px', borderBottom: '1px solid var(--border-subtle)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <MessageSquare size={20} className="glow-text-secondary" style={{ color: 'var(--secondary)' }} />
+          <MessageSquare size={18} style={{ color: 'var(--primary)' }} />
           <div>
-            <h2 style={{ fontSize: '15px', fontWeight: 'bold', lineHeight: 1.2 }}>AI Lab Assistant</h2>
-            <span style={{ fontSize: '9.5px', color: apiKey ? 'var(--safe)' : '#94a3b8', fontWeight: 600 }}>
-              {apiKey ? `Live: ${apiProvider === 'gemini' ? 'Gemini 2.5 Flash' : 'GPT-4o mini'}` : 'Local Syllabus RAG'}
+            <h2 style={{ fontSize: '14.5px', fontWeight: 600, color: 'var(--text-primary)', lineHeight: 1.2 }}>
+              Lab Assistant
+            </h2>
+            <span style={{ fontSize: '10.5px', color: apiKey ? 'var(--safe)' : 'var(--text-muted)', fontWeight: 500 }}>
+              {apiKey ? `Live: ${apiProvider === 'gemini' ? 'Gemini 2.5 Flash' : 'GPT-4o mini'}` : 'Offline NCERT Index'}
             </span>
           </div>
         </div>
         <div style={{ display: 'flex', gap: '6px' }}>
           <button
             onClick={clearChat}
-            style={{
-              padding: '6px',
-              borderRadius: '6px',
-              background: 'rgba(255,255,255,0.02)',
-              border: '1px solid var(--glass-border)',
-              color: '#94a3b8'
-            }}
+            className="btn-secondary"
+            style={{ padding: '6px', borderRadius: '6px', color: 'var(--text-muted)' }}
             title="Clear Chat History"
             aria-label="Clear chat history"
           >
@@ -206,9 +193,9 @@ export const AiAssistant: React.FC<AiAssistantProps> = ({ onExecuteCommand }) =>
             style={{
               padding: '6px',
               borderRadius: '6px',
-              background: showConfig ? 'rgba(99, 102, 241, 0.15)' : 'rgba(255,255,255,0.02)',
-              border: '1px solid var(--glass-border)',
-              color: showConfig ? 'var(--primary)' : '#94a3b8'
+              background: showConfig ? 'var(--primary-tint)' : '#ffffff',
+              border: `1px solid ${showConfig ? 'var(--primary-border)' : 'var(--border-subtle)'}`,
+              color: showConfig ? 'var(--primary)' : 'var(--text-muted)'
             }}
             title="Configure API Keys"
             aria-label="Configure API keys"
@@ -218,40 +205,39 @@ export const AiAssistant: React.FC<AiAssistantProps> = ({ onExecuteCommand }) =>
         </div>
       </div>
 
-      {/* API Key Drawer */}
+      {/* API Config Drawer */}
       {showConfig && (
         <div
           style={{
-            background: 'rgba(15, 23, 42, 0.95)',
-            border: '1px solid var(--primary)',
-            borderRadius: '12px',
+            background: 'var(--bg-main)',
+            border: '1px solid var(--border-subtle)',
+            borderRadius: '8px',
             padding: '12px',
             marginBottom: '12px',
             display: 'flex',
             flexDirection: 'column',
-            gap: '10px',
-            boxShadow: '0 4px 20px rgba(0,0,0,0.5)'
+            gap: '10px'
           }}
         >
-          <span style={{ fontSize: '11px', fontWeight: 'bold', color: 'var(--primary)' }}>
-            OPTIONAL: CONNECT GENERATIVE LLM
-          </span>
-          <div style={{ display: 'flex', gap: '8px' }}>
-            <label style={{ fontSize: '11px', display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}>
+          <span className="section-label">Optional LLM Provider</span>
+          <div style={{ display: 'flex', gap: '14px', fontSize: '12px', color: 'var(--text-secondary)' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '5px', cursor: 'pointer' }}>
               <input
                 type="radio"
                 name="provider"
                 checked={apiProvider === 'openai'}
                 onChange={() => setApiProvider('openai')}
+                style={{ accentColor: 'var(--primary)', padding: 0, boxShadow: 'none' }}
               />
               OpenAI (GPT-4o mini)
             </label>
-            <label style={{ fontSize: '11px', display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '5px', cursor: 'pointer' }}>
               <input
                 type="radio"
                 name="provider"
                 checked={apiProvider === 'gemini'}
                 onChange={() => setApiProvider('gemini')}
+                style={{ accentColor: 'var(--primary)', padding: 0, boxShadow: 'none' }}
               />
               Gemini 2.5 Flash
             </label>
@@ -261,37 +247,40 @@ export const AiAssistant: React.FC<AiAssistantProps> = ({ onExecuteCommand }) =>
             placeholder={apiProvider === 'openai' ? 'sk-...' : 'AIzaSy...'}
             value={apiKey}
             onChange={(e) => setApiKey(e.target.value)}
-            style={{ fontSize: '12px', padding: '6px 10px' }}
+            style={{ fontSize: '12px', padding: '7px 10px' }}
           />
           <div style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end' }}>
             {apiKey && (
               <button
                 onClick={clearApiKey}
-                style={{ fontSize: '11px', padding: '4px 8px', background: 'rgba(239, 68, 68, 0.1)', color: '#f87171', borderRadius: '6px', marginRight: 'auto' }}
+                className="btn-danger-soft"
+                style={{ fontSize: '11.5px', padding: '4px 9px', marginRight: 'auto' }}
               >
                 Clear Key
               </button>
             )}
             <button
               onClick={() => setShowConfig(false)}
-              style={{ fontSize: '11px', padding: '4px 8px', background: 'transparent', color: '#94a3b8' }}
+              className="btn-secondary"
+              style={{ fontSize: '11.5px', padding: '4px 10px' }}
             >
               Cancel
             </button>
             <button
               onClick={() => saveApiKey(apiKey, apiProvider)}
-              style={{ fontSize: '11px', padding: '4px 10px', background: 'var(--primary)', color: 'white', borderRadius: '6px' }}
+              className="btn-primary"
+              style={{ fontSize: '11.5px', padding: '4px 10px' }}
             >
-              Save Key
+              Save
             </button>
           </div>
-          <span style={{ fontSize: '9px', color: '#64748b', display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <AlertCircle size={10} /> Stored only in your browser. Leave empty to use offline local RAG retrieval.
+          <span style={{ fontSize: '10.5px', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+            <AlertCircle size={11} /> Saved locally in your browser. Leave blank for offline retrieval.
           </span>
         </div>
       )}
 
-      {/* Chat Area */}
+      {/* Messages */}
       <div
         style={{
           flex: 1,
@@ -299,7 +288,7 @@ export const AiAssistant: React.FC<AiAssistantProps> = ({ onExecuteCommand }) =>
           display: 'flex',
           flexDirection: 'column',
           gap: '12px',
-          paddingRight: '4px',
+          paddingRight: '2px',
           marginBottom: '12px'
         }}
       >
@@ -308,38 +297,37 @@ export const AiAssistant: React.FC<AiAssistantProps> = ({ onExecuteCommand }) =>
             key={index}
             style={{
               alignSelf: msg.role === 'user' ? 'flex-end' : 'flex-start',
-              maxWidth: '85%',
+              maxWidth: '90%',
               display: 'flex',
               flexDirection: 'column',
-              gap: '4px'
+              gap: '5px'
             }}
           >
             <div
               style={{
-                padding: '10px 14px',
-                borderRadius: msg.role === 'user' ? '14px 14px 2px 14px' : '14px 14px 14px 2px',
-                background: msg.role === 'user' ? 'var(--primary)' : 'rgba(255,255,255,0.03)',
-                border: `1px solid ${msg.role === 'user' ? 'transparent' : 'var(--glass-border)'}`,
+                padding: '10px 12px',
+                borderRadius: '8px',
+                background: msg.role === 'user' ? 'var(--primary)' : 'var(--bg-main)',
+                border: `1px solid ${msg.role === 'user' ? 'var(--primary)' : 'var(--border-subtle)'}`,
                 fontSize: '13px',
-                lineHeight: '1.45',
-                color: msg.role === 'user' ? 'white' : '#cbd5e1',
+                lineHeight: 1.5,
+                color: msg.role === 'user' ? '#ffffff' : 'var(--text-primary)',
                 whiteSpace: 'pre-wrap'
               }}
             >
               {msg.content}
             </div>
 
-            {/* NLP action pill */}
             {msg.actionResult && (
-              <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', marginTop: '2px' }}>
+              <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
                 <span
                   style={{
-                    fontSize: '9.5px',
+                    fontSize: '10px',
                     color: 'var(--safe)',
-                    background: 'rgba(16, 185, 129, 0.1)',
-                    border: '1px solid rgba(16, 185, 129, 0.25)',
-                    padding: '2px 6px',
-                    borderRadius: '4px',
+                    background: 'var(--safe-tint)',
+                    border: '1px solid var(--safe-border)',
+                    padding: '2px 7px',
+                    borderRadius: '5px',
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '4px',
@@ -347,59 +335,42 @@ export const AiAssistant: React.FC<AiAssistantProps> = ({ onExecuteCommand }) =>
                     fontWeight: 600
                   }}
                 >
-                  <Play size={9} /> Lab Action: {msg.actionResult.action}
+                  <Play size={9} /> Action: {msg.actionResult.action}
                 </span>
               </div>
             )}
 
-            {/* Citations */}
             {msg.citations && msg.citations.length > 0 && (
-              <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', marginTop: '2px' }}>
+              <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
                 {msg.citations.map((cite, idx) => (
                   <span
                     key={idx}
                     style={{
-                      fontSize: '9px',
-                      color: 'var(--secondary)',
-                      background: 'rgba(6, 182, 212, 0.08)',
-                      padding: '2px 6px',
-                      borderRadius: '4px',
+                      fontSize: '10.5px',
+                      color: 'var(--text-secondary)',
+                      background: 'var(--bg-subtle)',
+                      border: '1px solid var(--border-subtle)',
+                      padding: '2px 7px',
+                      borderRadius: '5px',
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '4px'
                     }}
                   >
-                    <BookOpen size={10} /> {cite}
+                    <BookOpen size={10} style={{ color: 'var(--primary)' }} /> {cite}
                   </span>
                 ))}
               </div>
             )}
 
-            {/* Suggestions */}
             {msg.suggestions && msg.suggestions.length > 0 && (
-              <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', marginTop: '6px' }}>
+              <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap', marginTop: '2px' }}>
                 {msg.suggestions.map((sug, idx) => (
                   <button
                     key={idx}
                     onClick={() => handleSend(sug)}
-                    style={{
-                      fontSize: '11px',
-                      padding: '4px 8px',
-                      borderRadius: '12px',
-                      background: 'rgba(255, 255, 255, 0.02)',
-                      border: '1px solid var(--glass-border)',
-                      color: '#94a3b8',
-                      cursor: 'pointer',
-                      textAlign: 'left'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.borderColor = 'var(--secondary)';
-                      e.currentTarget.style.color = 'var(--secondary)';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.borderColor = 'var(--glass-border)';
-                      e.currentTarget.style.color = '#94a3b8';
-                    }}
+                    className="preset-btn"
+                    style={{ fontSize: '11.5px', padding: '4px 8px', textAlign: 'left' }}
                   >
                     {sug}
                   </button>
@@ -409,8 +380,8 @@ export const AiAssistant: React.FC<AiAssistantProps> = ({ onExecuteCommand }) =>
           </div>
         ))}
         {loading && (
-          <div style={{ alignSelf: 'flex-start', display: 'flex', gap: '4px', padding: '10px 14px', borderRadius: '12px', background: 'rgba(255,255,255,0.02)' }}>
-            <span style={{ fontSize: '12px', color: '#64748b' }}>Assistant is reading manuals...</span>
+          <div style={{ alignSelf: 'flex-start', padding: '8px 12px', borderRadius: '8px', background: 'var(--bg-main)', border: '1px solid var(--border-subtle)' }}>
+            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Searching lab manual...</span>
           </div>
         )}
         <div ref={chatEndRef} />
@@ -425,24 +396,25 @@ export const AiAssistant: React.FC<AiAssistantProps> = ({ onExecuteCommand }) =>
         style={{
           display: 'flex',
           gap: '8px',
-          borderTop: '1px solid rgba(255,255,255,0.05)',
-          paddingTop: '10px'
+          borderTop: '1px solid var(--border-subtle)',
+          paddingTop: '12px'
         }}
       >
         <input
           type="text"
-          placeholder="Ask a question or type reaction..."
+          placeholder="Ask a question or type a command..."
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          style={{ flex: 1, fontSize: '13px' }}
+          style={{ flex: 1, fontSize: '13px', background: 'var(--bg-main)' }}
         />
         <button
           type="submit"
           className="btn-primary"
-          style={{ padding: '10px 12px', flexShrink: 0 }}
+          style={{ padding: '8px 12px', flexShrink: 0 }}
           disabled={loading}
+          aria-label="Send message"
         >
-          <Send size={14} />
+          <Send size={15} />
         </button>
       </form>
     </div>

@@ -16,37 +16,29 @@ import { loadSavedMastery, saveMastery } from './services/quizService';
 import type { StudentMastery } from './services/quizService';
 import type { ParseResult } from './services/nlpParser';
 
-import { FlaskConical, HelpCircle, FileText } from 'lucide-react';
+import { FlaskConical, HelpCircle, FileText, MessageSquare } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 export const App: React.FC = () => {
-  // Vessel State
   const [vesselType, setVesselType] = useState<'test_tube' | 'beaker' | 'burette'>('test_tube');
   const [vesselChemicals, setVesselChemicals] = useState<string[]>([]);
-  const [vesselTemperature, setVesselTemperature] = useState<number>(25); // Celsius
+  const [vesselTemperature, setVesselTemperature] = useState<number>(25);
   const [actionHistory, setActionHistory] = useState<string[]>([]);
-  const [fillLevel, setFillLevel] = useState<number>(0); // 0 to 100
+  const [fillLevel, setFillLevel] = useState<number>(0);
 
-  // Actions Toggle
   const [isHeating, setIsHeating] = useState(false);
   const [isStirring, setIsStirring] = useState(false);
   const [useExcess, setUseExcess] = useState(false);
-  
-  // Pour animation
+
   const [isPouring, setIsPouring] = useState(false);
   const [pouringColor, setPouringColor] = useState<string>('');
 
-  // Selected chemical on shelf
   const [selectedChemicalId, setSelectedChemicalId] = useState<string | null>(null);
-
-  // Tab View for Side Drawer
   const [activeTab, setActiveTab] = useState<'chat' | 'quiz' | 'report'>('chat');
 
-  // Logs & Observations
   const [actionLogs, setActionLogs] = useState<string[]>([]);
   const [observedStates, setObservedStates] = useState<ReactionOutcome[]>([]);
 
-  // Safety overlay & pending action
   const [safetyReport, setSafetyReport] = useState<SafetyReport>({ isSafe: true, dangerLevel: 'none' });
   const [pendingAction, setPendingAction] = useState<{
     chemicals: string[];
@@ -56,7 +48,6 @@ export const App: React.FC = () => {
     pourColor: string;
   } | null>(null);
 
-  // Quiz student mastery (BKT, persisted in localStorage)
   const [mastery, setMastery] = useState<StudentMastery>(() => loadSavedMastery());
 
   const handleUpdateMastery = (next: StudentMastery) => {
@@ -64,26 +55,21 @@ export const App: React.FC = () => {
     saveMastery(next);
   };
 
-  // Titration active dripping state
   const [isTitrating, setIsTitrating] = useState(false);
-  const [titrationRate, setTitrationRate] = useState(2); // drops per sec
-  const [titrateVolume, setTitrateVolume] = useState(0); // ml added from burette
+  const [titrationRate, setTitrationRate] = useState(2);
+  const [titrateVolume, setTitrateVolume] = useState(0);
   const titrationIntervalRef = useRef<number | null>(null);
   const pourTimeoutRef = useRef<number | null>(null);
   const lastCelebratedIonRef = useRef<string | undefined>(undefined);
 
-  // Reaction outcome calculation
-  const [reactionOutcome, setReactionOutcome] = useState<ReactionOutcome>(() => 
+  const [reactionOutcome, setReactionOutcome] = useState<ReactionOutcome>(() =>
     evaluateReaction([], 25, [], 0)
   );
 
-  // Run reaction engine whenever vessel state changes
   useEffect(() => {
-    const outcome = evaluateReaction(vesselChemicals, vesselTemperature, actionHistory, titrateVolume);
-    setReactionOutcome(outcome);
+    setReactionOutcome(evaluateReaction(vesselChemicals, vesselTemperature, actionHistory, titrateVolume));
   }, [vesselChemicals, vesselTemperature, actionHistory, titrateVolume]);
 
-  // Slowly heat or cool the vessel
   useEffect(() => {
     let timer: number;
     if (isHeating) {
@@ -98,19 +84,12 @@ export const App: React.FC = () => {
     return () => clearInterval(timer);
   }, [isHeating]);
 
-  // Handle Titration dripping loop
   const vesselChemicalsRef = useRef<string[]>(vesselChemicals);
   const vesselTempRef = useRef<number>(vesselTemperature);
   const actionHistoryRef = useRef<string[]>(actionHistory);
-  useEffect(() => {
-    vesselChemicalsRef.current = vesselChemicals;
-  }, [vesselChemicals]);
-  useEffect(() => {
-    vesselTempRef.current = vesselTemperature;
-  }, [vesselTemperature]);
-  useEffect(() => {
-    actionHistoryRef.current = actionHistory;
-  }, [actionHistory]);
+  useEffect(() => { vesselChemicalsRef.current = vesselChemicals; }, [vesselChemicals]);
+  useEffect(() => { vesselTempRef.current = vesselTemperature; }, [vesselTemperature]);
+  useEffect(() => { actionHistoryRef.current = actionHistory; }, [actionHistory]);
 
   useEffect(() => {
     if (isTitrating) {
@@ -190,8 +169,7 @@ export const App: React.FC = () => {
     vol: number = titrateVolume
   ) => {
     setActionLogs(prev => [...prev, msg]);
-    const currentOutcome = evaluateReaction(chems, temp, actions, vol);
-    setObservedStates(prev => [...prev, currentOutcome]);
+    setObservedStates(prev => [...prev, evaluateReaction(chems, temp, actions, vol)]);
   };
 
   const commitChemicalAddition = (
@@ -224,12 +202,13 @@ export const App: React.FC = () => {
       if (finalResult.identifiedIon && finalResult.identifiedIon !== lastCelebratedIonRef.current) {
         lastCelebratedIonRef.current = finalResult.identifiedIon;
         confetti({
-          particleCount: 100,
-          spread: 70,
-          origin: { y: 0.6 }
+          particleCount: 65,
+          spread: 60,
+          origin: { y: 0.6 },
+          colors: ['#0f6e6e', '#15803d', '#1d4ed8']
         });
       }
-    }, 650);
+    }, 600);
   };
 
   const handleAddChemical = () => {
@@ -237,7 +216,6 @@ export const App: React.FC = () => {
     const chem = CHEMICAL_DATABASE[selectedChemicalId];
     if (!chem) return;
 
-    // Safety check first
     const prospectiveChemicals = [...vesselChemicals, selectedChemicalId];
     const prospectiveActions = [...actionHistory, 'add'];
     if (useExcess && !prospectiveActions.includes('excess_reagent')) {
@@ -267,7 +245,7 @@ export const App: React.FC = () => {
   const handleHeatToggle = () => {
     const nextHeating = !isHeating;
     setIsHeating(nextHeating);
-    
+
     if (nextHeating) {
       const nextActions = actionHistory.includes('heat') ? actionHistory : [...actionHistory, 'heat'];
       setActionHistory(nextActions);
@@ -291,12 +269,11 @@ export const App: React.FC = () => {
 
   const handleFilter = () => {
     if (fillLevel === 0) return;
-    
     const nextActions = actionHistory.includes('filter') ? actionHistory : [...actionHistory, 'filter'];
     setActionHistory(nextActions);
-    
+
     if (reactionOutcome.precipitate.present) {
-      setFillLevel(15); 
+      setFillLevel(15);
       logAction('Filtered the mixture: Collected the precipitate residue.', vesselChemicals, vesselTemperature, nextActions, titrateVolume);
     } else {
       setFillLevel(0);
@@ -331,7 +308,13 @@ export const App: React.FC = () => {
     logAction('Cleaned and washed the glassware.', [], 25, [], 0);
   };
 
-  const handlePresetLoad = (presetName: string, chemicals: string[], type: 'test_tube' | 'beaker' | 'burette', fill: number, actions: string[] = []) => {
+  const handlePresetLoad = (
+    presetName: string,
+    chemicals: string[],
+    type: 'test_tube' | 'beaker' | 'burette',
+    fill: number,
+    actions: string[] = []
+  ) => {
     clearVesselState();
     setVesselType(type);
     setVesselChemicals(chemicals);
@@ -369,7 +352,7 @@ export const App: React.FC = () => {
       setFillLevel(30);
       logAction('Configured redox titration setup via AI assistant.', setupChems, 25, [], 0);
       setIsTitrating(true);
-      return 'Loaded the titration beaker and opened the KMnO4 stopcock. Watch for the faint permanent pale pink endpoint!';
+      return 'Loaded the titration beaker and opened the KMnO4 stopcock. Watch for the faint permanent pale pink endpoint.';
     }
     if (cmd.action === 'add' && cmd.chemicals.length > 0) {
       const mergedChems = Array.from(new Set([...vesselChemicals, ...cmd.chemicals]));
@@ -378,7 +361,7 @@ export const App: React.FC = () => {
         nextActions.push('excess_reagent');
       }
       const names = cmd.chemicals.map(id => CHEMICAL_DATABASE[id]?.name || id).join(', ');
-      const label = `AI Bench Command: Added ${names}${cmd.excess ? ' (in excess)' : ''}.`;
+      const label = `Bench Command: Added ${names}${cmd.excess ? ' (in excess)' : ''}.`;
       const fillDelta = Math.min(60, cmd.chemicals.length * 18);
 
       const safety = evaluateSafety(mergedChems, nextActions);
@@ -391,7 +374,7 @@ export const App: React.FC = () => {
           pourColor: CHEMICAL_DATABASE[cmd.chemicals[cmd.chemicals.length - 1]]?.color || '#ffffff'
         });
         setSafetyReport(safety);
-        return `Safety pause: ${safety.hazardTitle || 'Hazardous combination detected'}. Review the safety dialog before proceeding.`;
+        return `Safety pause: ${safety.hazardTitle || 'Hazardous combination detected'}. Review the warning dialog before proceeding.`;
       }
 
       setVesselChemicals(mergedChems);
@@ -401,122 +384,198 @@ export const App: React.FC = () => {
       const outcome = evaluateReaction(mergedChems, vesselTemperature, nextActions, titrateVolume);
       if (outcome.identifiedIon && outcome.identifiedIon !== lastCelebratedIonRef.current) {
         lastCelebratedIonRef.current = outcome.identifiedIon;
-        confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+        confetti({ particleCount: 65, spread: 60, origin: { y: 0.6 }, colors: ['#0f6e6e', '#15803d', '#1d4ed8'] });
       }
       return `${label} Observation: ${outcome.inference}`;
     }
     return 'Command recognized, but no matching reagent was specified.';
   };
 
+  const presets = [
+    { label: 'Pb²⁺ Lead', name: 'Lead Cation Test', chems: ['pb_no3_2'], vessel: 'test_tube' as const, fill: 20, actions: [] },
+    { label: 'Cu²⁺ Copper', name: 'Copper Cation Test', chems: ['cu_so4'], vessel: 'test_tube' as const, fill: 20, actions: [] },
+    { label: 'Ni²⁺ DMG', name: 'Nickel DMG Test', chems: ['ni_so4', 'nh4_oh'], vessel: 'test_tube' as const, fill: 40, actions: [] },
+    { label: 'Al³⁺ Lake', name: 'Aluminum Lake Test', chems: ['al_cl3', 'blue_litmus'], vessel: 'test_tube' as const, fill: 40, actions: [] },
+    { label: 'NO₃⁻ Brown Ring', name: 'Brown Ring Test', chems: ['k_no3', 'fe_so4_aq'], vessel: 'test_tube' as const, fill: 40, actions: [] },
+    { label: 'KMnO₄ / Mohr', name: 'KMnO₄ vs Mohr\'s Salt Titration', chems: ['fe_so4_aq', 'dil_h2so4'], vessel: 'beaker' as const, fill: 30, actions: [] },
+    { label: 'KMnO₄ / Oxalic', name: 'KMnO₄ vs Oxalic Acid Titration', chems: ['oxalic_acid', 'dil_h2so4'], vessel: 'beaker' as const, fill: 30, actions: [] },
+    { label: 'Biuret Protein', name: 'Protein Biuret Test', chems: ['egg_albumin', 'na_oh'], vessel: 'test_tube' as const, fill: 35, actions: [] },
+    { label: 'Fehling Sugar', name: 'Fehling\'s Reducing Sugar Test', chems: ['glucose_sol', 'cu_so4', 'na_oh'], vessel: 'test_tube' as const, fill: 50, actions: [] },
+    { label: 'Phenol FeCl₃', name: 'Phenol Neutral FeCl₃ Test', chems: ['phenol_pure'], vessel: 'test_tube' as const, fill: 20, actions: [] }
+  ];
+
+  const activeCount = new Set(vesselChemicals).size;
+
   return (
     <div className="app-container">
-      {/* 1. LEFT PANEL: Chemical shelf */}
+      {/* 1. LEFT: Reagent Shelf */}
       <ChemicalShelf
         onSelectChemical={setSelectedChemicalId}
         selectedChemicalId={selectedChemicalId}
       />
 
-      {/* 2. CENTER PANEL: Simulation lab bench */}
-      <div
+      {/* 2. CENTER: Lab Bench */}
+      <main
         style={{
           display: 'flex',
           flexDirection: 'column',
           height: '100%',
-          borderRight: '1px solid var(--glass-border)',
-          overflow: 'hidden',
-          padding: '20px',
-          background: 'rgba(5, 7, 18, 0.2)'
+          overflowY: 'auto',
+          padding: '18px 22px',
+          gap: '14px',
+          background: 'var(--bg-main)'
         }}
       >
-        {/* Lab Header Strip */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', gap: '12px', flexWrap: 'wrap' }}>
+        {/* Top Bar */}
+        <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <div style={{ width: '32px', height: '32px', borderRadius: '10px', background: 'linear-gradient(135deg, var(--primary), var(--secondary))', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px var(--primary-glow)' }}>
-              <FlaskConical size={18} color="#ffffff" />
+            <div
+              style={{
+                width: '32px',
+                height: '32px',
+                borderRadius: '8px',
+                background: 'var(--primary)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
+            >
+              <FlaskConical size={17} color="#ffffff" />
             </div>
             <div>
-              <h1 style={{ fontSize: '15px', fontWeight: 700, color: '#f8fafc', letterSpacing: '0.2px', lineHeight: 1.2 }}>
-                ChemLab AI — Class XII Virtual Bench
+              <h1 style={{ fontSize: '15.5px', fontWeight: 600, color: 'var(--text-primary)', lineHeight: 1.2 }}>
+                ChemLab
               </h1>
-              <span style={{ fontSize: '10.5px', color: '#94a3b8' }}>
-                CBSE / ISC Practical Simulator · RAG Tutor · Adaptive Viva
-              </span>
+              <p style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
+                Class XII Practical Chemistry Workbench
+              </p>
             </div>
           </div>
-          <span style={{ fontSize: '10.5px', padding: '4px 10px', borderRadius: '999px', background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.3)', color: 'var(--safe)', fontWeight: 600 }}>
-            {vesselChemicals.length === 0 ? 'Vessel Ready' : `${new Set(vesselChemicals).size} Reagents Active`}
-          </span>
-        </div>
 
-        {/* Preset Experiments Bar */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '14px' }}>
-          <span style={{ fontSize: '10.5px', fontWeight: 'bold', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '1px' }}>
-            Class 12 Syllabus Demo Presets:
+          <span
+            style={{
+              fontSize: '11.5px',
+              fontWeight: 500,
+              padding: '4px 10px',
+              borderRadius: '999px',
+              background: activeCount > 0 ? 'var(--primary-tint)' : '#ffffff',
+              border: `1px solid ${activeCount > 0 ? 'var(--primary-border)' : 'var(--border-subtle)'}`,
+              color: activeCount > 0 ? 'var(--primary)' : 'var(--text-muted)'
+            }}
+          >
+            {activeCount === 0 ? 'Vessel empty' : `${activeCount} reagent${activeCount === 1 ? '' : 's'} active`}
           </span>
+        </header>
+
+        {/* Experiment Presets */}
+        <section style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+          <span className="section-label">Experiment Presets</span>
           <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-            {[
-              { label: 'Pb²⁺ (Lead)', name: 'Lead Cation Test', chems: ['pb_no3_2'], vessel: 'test_tube' as const, fill: 20, actions: [] },
-              { label: 'Cu²⁺ (Copper)', name: 'Copper Cation Test', chems: ['cu_so4'], vessel: 'test_tube' as const, fill: 20, actions: [] },
-              { label: 'Ni²⁺ DMG', name: 'Nickel DMG Test', chems: ['ni_so4', 'nh4_oh'], vessel: 'test_tube' as const, fill: 40, actions: [] },
-              { label: 'Al³⁺ Lake', name: 'Aluminum Lake Test', chems: ['al_cl3', 'blue_litmus'], vessel: 'test_tube' as const, fill: 40, actions: [] },
-              { label: 'NO₃⁻ Brown Ring', name: 'Brown Ring Test', chems: ['k_no3', 'fe_so4_aq'], vessel: 'test_tube' as const, fill: 40, actions: [] },
-              { label: 'KMnO₄ / Mohr', name: 'KMnO₄ vs Mohr\'s Salt Titration', chems: ['fe_so4_aq', 'dil_h2so4'], vessel: 'beaker' as const, fill: 30, actions: [] },
-              { label: 'KMnO₄ / Oxalic', name: 'KMnO₄ vs Oxalic Acid Titration', chems: ['oxalic_acid', 'dil_h2so4'], vessel: 'beaker' as const, fill: 30, actions: [] },
-              { label: 'Biuret Protein', name: 'Protein Biuret Test', chems: ['egg_albumin', 'na_oh'], vessel: 'test_tube' as const, fill: 35, actions: [] },
-              { label: 'Fehling Sugar', name: 'Fehling\'s Reducing Sugar Test', chems: ['glucose_sol', 'cu_so4', 'na_oh'], vessel: 'test_tube' as const, fill: 50, actions: [] },
-              { label: 'Phenol FeCl₃', name: 'Phenol Neutral FeCl₃ Test', chems: ['phenol_pure'], vessel: 'test_tube' as const, fill: 20, actions: [] }
-            ].map(preset => (
+            {presets.map(preset => (
               <button
                 key={preset.label}
                 onClick={() => handlePresetLoad(preset.name, preset.chems, preset.vessel, preset.fill, preset.actions)}
                 className="preset-btn"
-                style={{ fontSize: '11px', padding: '5px 10px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--glass-border)', color: '#cbd5e1', borderRadius: '999px' }}
               >
                 {preset.label}
               </button>
             ))}
           </div>
-        </div>
+        </section>
 
-        {/* Vessel Container Selector */}
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', marginBottom: '20px' }}>
-          {(['test_tube', 'beaker', 'burette'] as const).map(vt => (
-            <button
-              key={vt}
-              onClick={() => setVesselType(vt)}
-              style={{
-                fontSize: '12px',
-                padding: '6px 14px',
-                background: vesselType === vt ? 'rgba(99,102,241,0.15)' : 'transparent',
-                borderColor: vesselType === vt ? 'var(--primary)' : 'var(--glass-border)',
-                borderWidth: '1px',
-                color: vesselType === vt ? 'var(--primary)' : '#94a3b8',
-                textTransform: 'capitalize'
-              }}
-            >
-              {vt.replace('_', ' ')}
-            </button>
-          ))}
-        </div>
-
-        {/* Active Simulation Display */}
-        <div
+        {/* Vessel Stage */}
+        <section
+          className="glass-panel"
           style={{
             flex: 1,
+            minHeight: '300px',
             position: 'relative',
-            background: 'radial-gradient(circle at center, rgba(15, 23, 42, 0.4) 0%, rgba(5, 7, 18, 0.7) 100%)',
-            border: '1px solid var(--glass-border)',
-            borderRadius: '24px',
+            background: '#ffffff',
             display: 'flex',
+            flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: '40px',
-            boxShadow: 'inset 0 0 40px rgba(0,0,0,0.6)',
-            marginBottom: '20px'
+            padding: '16px 20px 24px'
           }}
         >
-          {/* Glassware slots */}
-          <div style={{ width: '160px', height: '300px', position: 'relative' }}>
+          {/* Segmented Glassware Selector */}
+          <div
+            style={{
+              position: 'absolute',
+              top: '12px',
+              right: '12px',
+              display: 'inline-flex',
+              background: 'var(--bg-subtle)',
+              padding: '3px',
+              borderRadius: '7px',
+              border: '1px solid var(--border-subtle)',
+              gap: '2px'
+            }}
+          >
+            {(['test_tube', 'beaker', 'burette'] as const).map(vt => {
+              const active = vesselType === vt;
+              return (
+                <button
+                  key={vt}
+                  onClick={() => setVesselType(vt)}
+                  style={{
+                    fontSize: '11.5px',
+                    fontWeight: active ? 600 : 500,
+                    padding: '4px 10px',
+                    borderRadius: '5px',
+                    background: active ? '#ffffff' : 'transparent',
+                    color: active ? 'var(--text-primary)' : 'var(--text-muted)',
+                    border: active ? '1px solid var(--border-subtle)' : '1px solid transparent',
+                    boxShadow: active ? '0 1px 1px rgba(15, 23, 42, 0.04)' : 'none',
+                    textTransform: 'capitalize'
+                  }}
+                >
+                  {vt.replace('_', ' ')}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Active Vessel Chips */}
+          {vesselChemicals.length > 0 && (
+            <div
+              style={{
+                position: 'absolute',
+                top: '14px',
+                left: '14px',
+                maxWidth: '52%',
+                display: 'flex',
+                gap: '5px',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                pointerEvents: 'none'
+              }}
+            >
+              {Array.from(new Set(vesselChemicals)).map(id => {
+                const chem = CHEMICAL_DATABASE[id];
+                if (!chem) return null;
+                return (
+                  <span
+                    key={id}
+                    style={{
+                      fontSize: '11px',
+                      fontFamily: 'var(--mono)',
+                      padding: '2px 7px',
+                      borderRadius: '5px',
+                      background: 'var(--bg-subtle)',
+                      border: '1px solid var(--border-subtle)',
+                      color: 'var(--text-secondary)'
+                    }}
+                  >
+                    {chem.formula}
+                  </span>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Canvas */}
+          <div style={{ width: '160px', height: '270px', position: 'relative', marginTop: '24px' }}>
             <VesselRenderer
               type={vesselType}
               outcome={reactionOutcome}
@@ -528,94 +587,81 @@ export const App: React.FC = () => {
               pouringColor={pouringColor}
             />
           </div>
+        </section>
 
-          {/* Active vessel contents chips */}
-          {vesselChemicals.length > 0 && (
-            <div
-              style={{
-                position: 'absolute',
-                top: '12px',
-                left: '12px',
-                right: '12px',
-                display: 'flex',
-                gap: '6px',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                pointerEvents: 'none'
-              }}
-            >
-              <span style={{ fontSize: '9.5px', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.8px', fontWeight: 700 }}>
-                In Vessel:
-              </span>
-              {Array.from(new Set(vesselChemicals)).map(id => {
-                const chem = CHEMICAL_DATABASE[id];
-                if (!chem) return null;
-                return (
-                  <span
-                    key={id}
-                    style={{
-                      fontSize: '10px',
-                      fontFamily: 'Fira Code',
-                      padding: '2px 8px',
-                      borderRadius: '999px',
-                      background: 'rgba(15, 23, 42, 0.85)',
-                      border: '1px solid rgba(255,255,255,0.12)',
-                      color: '#e2e8f0'
-                    }}
-                  >
-                    {chem.formula}
-                  </span>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        {/* Reaction Inference Card */}
+        {/* Observation & Inference Card */}
         {fillLevel > 0 && (
-          <div
+          <section
             className="glass-panel"
             style={{
-              padding: '14px',
-              borderLeft: `4px solid ${reactionOutcome.identifiedIon ? 'var(--safe)' : 'var(--primary)'}`,
-              marginBottom: '20px',
+              padding: '13px 15px',
+              borderLeft: `3px solid ${reactionOutcome.identifiedIon ? 'var(--safe)' : 'var(--primary)'}`,
               display: 'flex',
               flexDirection: 'column',
-              gap: '6px'
+              gap: '5px'
             }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: '11px', fontWeight: 'bold', color: 'var(--primary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                Observation & Inference
-              </span>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <span className="section-label">Observation & Inference</span>
               <div style={{ display: 'flex', gap: '6px' }}>
                 {titrateVolume > 0 && (
-                  <span style={{ fontSize: '10px', background: 'rgba(6,182,212,0.15)', color: 'var(--secondary)', padding: '2px 8px', borderRadius: '10px', fontWeight: 'bold' }}>
-                    Dripped: {titrateVolume.toFixed(1)} ml
+                  <span
+                    style={{
+                      fontSize: '11px',
+                      fontFamily: 'var(--mono)',
+                      background: 'var(--secondary-tint)',
+                      border: '1px solid var(--secondary-border)',
+                      color: 'var(--secondary)',
+                      padding: '1px 7px',
+                      borderRadius: '5px',
+                      fontWeight: 500
+                    }}
+                  >
+                    {titrateVolume.toFixed(1)} mL dripped
                   </span>
                 )}
                 {reactionOutcome.identifiedIon && (
-                  <span style={{ fontSize: '10px', background: 'rgba(16,185,129,0.15)', color: 'var(--safe)', padding: '2px 8px', borderRadius: '10px', fontWeight: 'bold' }}>
-                    Ion Identified: {reactionOutcome.identifiedIon}
+                  <span
+                    style={{
+                      fontSize: '11px',
+                      background: 'var(--safe-tint)',
+                      border: '1px solid var(--safe-border)',
+                      color: 'var(--safe)',
+                      padding: '1px 7px',
+                      borderRadius: '5px',
+                      fontWeight: 600
+                    }}
+                  >
+                    Confirmed: {reactionOutcome.identifiedIon}
                   </span>
                 )}
               </div>
             </div>
-            <p style={{ fontSize: '13px', fontWeight: '600', color: '#f1f5f9' }}>
+            <p style={{ fontSize: '13.5px', fontWeight: 600, color: 'var(--text-primary)' }}>
               {reactionOutcome.inference}
             </p>
-            <p style={{ fontSize: '12px', color: '#94a3b8', lineHeight: '1.4' }}>
+            <p style={{ fontSize: '12.5px', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
               {reactionOutcome.explanation}
             </p>
             {reactionOutcome.balancedEquation && (
-              <code style={{ fontSize: '10.5px', color: 'var(--secondary)', fontFamily: 'Fira Code', marginTop: '4px', background: 'rgba(0,0,0,0.2)', padding: '6px', borderRadius: '4px', border: '1px solid rgba(255,255,255,0.03)' }}>
+              <code
+                style={{
+                  fontSize: '11.5px',
+                  color: 'var(--text-primary)',
+                  background: 'var(--bg-main)',
+                  padding: '6px 9px',
+                  borderRadius: '6px',
+                  border: '1px solid var(--border-subtle)',
+                  marginTop: '3px'
+                }}
+              >
                 {reactionOutcome.balancedEquation}
               </code>
             )}
-          </div>
+          </section>
         )}
 
-        {/* Apparatus controls */}
+        {/* Controls */}
         <ApparatusControls
           onAdd={handleAddChemical}
           onHeat={handleHeatToggle}
@@ -632,52 +678,62 @@ export const App: React.FC = () => {
           titrationRate={titrationRate}
           onRateChange={setTitrationRate}
         />
-      </div>
+      </main>
 
-      {/* 3. RIGHT PANEL: Navigation Tabs / AI assistant / Quiz / Report */}
-      <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
-        {/* Navigation tabs */}
+      {/* 3. RIGHT: Assistant / Viva / Report */}
+      <aside
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          height: '100%',
+          overflow: 'hidden',
+          background: '#ffffff',
+          borderLeft: '1px solid var(--border-subtle)'
+        }}
+      >
+        {/* Tab Bar */}
         <div
           style={{
             display: 'flex',
-            background: 'rgba(15, 23, 42, 0.45)',
-            borderBottom: '1px solid var(--glass-border)',
-            padding: '10px 16px 0',
-            gap: '8px'
+            background: 'var(--bg-main)',
+            borderBottom: '1px solid var(--border-subtle)',
+            padding: '0 10px',
+            gap: '4px'
           }}
         >
           {([
-            { id: 'chat', label: 'AI Assistant' },
+            { id: 'chat', label: 'Assistant' },
             { id: 'quiz', label: 'Viva Quiz' },
             { id: 'report', label: 'Lab Report' }
-          ] as const).map(tab => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              style={{
-                fontSize: '13px',
-                padding: '10px 14px',
-                border: 'none',
-                background: 'transparent',
-                borderBottom: `3px solid ${activeTab === tab.id ? 'var(--primary)' : 'transparent'}`,
-                color: activeTab === tab.id ? 'white' : '#94a3b8',
-                borderRadius: '8px 8px 0 0',
-                transition: 'all 0.2s ease',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px'
-              }}
-            >
-              {tab.id === 'chat' && <FlaskConical size={14} />}
-              {tab.id === 'quiz' && <HelpCircle size={14} />}
-              {tab.id === 'report' && <FileText size={14} />}
-              {tab.label}
-            </button>
-          ))}
+          ] as const).map(tab => {
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                style={{
+                  fontSize: '12.5px',
+                  fontWeight: active ? 600 : 500,
+                  padding: '12px 12px 10px',
+                  border: 'none',
+                  borderBottom: `2px solid ${active ? 'var(--primary)' : 'transparent'}`,
+                  borderRadius: 0,
+                  background: 'transparent',
+                  color: active ? 'var(--primary)' : 'var(--text-secondary)',
+                  gap: '6px'
+                }}
+              >
+                {tab.id === 'chat' && <MessageSquare size={14} />}
+                {tab.id === 'quiz' && <HelpCircle size={14} />}
+                {tab.id === 'report' && <FileText size={14} />}
+                {tab.label}
+              </button>
+            );
+          })}
         </div>
 
-        {/* Tab content wrapper */}
-        <div style={{ flex: 1, overflow: 'hidden', padding: '16px' }}>
+        {/* Active Panel */}
+        <div style={{ flex: 1, overflow: 'hidden' }}>
           {activeTab === 'chat' && <AiAssistant onExecuteCommand={handleAssistantCommand} />}
           {activeTab === 'quiz' && (
             <QuizPanel mastery={mastery} onUpdateMastery={handleUpdateMastery} />
@@ -694,9 +750,9 @@ export const App: React.FC = () => {
             />
           )}
         </div>
-      </div>
+      </aside>
 
-      {/* Safety Overlay Dialog */}
+      {/* Safety Dialog */}
       <SafetyOverlay
         report={safetyReport}
         hasPendingAction={pendingAction !== null}
@@ -719,4 +775,5 @@ export const App: React.FC = () => {
     </div>
   );
 };
+
 export default App;
