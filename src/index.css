@@ -1,59 +1,65 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
 
 :root {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
   font-weight: 400;
 
   color-scheme: dark;
-  color: #edf3ef;
-  background-color: #121c18;
+  color: #e8e6df;
+  background-color: #151917;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  /* Flat Dark Chemistry Green Palette — no gradients, no glows */
-  --bg-main: #121c18;
-  --bg-surface: #182520;
-  --bg-subtle: #1f3029;
-  --bg-hover: #243830;
-  --border-subtle: #2a3f36;
-  --border-strong: #3a564a;
+  /* Soapstone & Chalkboard Chemistry Bench — restrained, architectural, no AI glow */
+  --bg-main: #151917;      /* deep olive-charcoal soapstone */
+  --bg-surface: #1b201d;   /* bench panel */
+  --bg-subtle: #222825;    /* recessed/hover surface */
+  --bg-well: #111513;      /* instrument stage & code wells */
+  --bg-hover: #29312d;
 
-  --text-primary: #edf3ef;
-  --text-secondary: #b5c7be;
-  --text-muted: #839c90;
+  --border-subtle: #2a312d;
+  --border-strong: #3e4842;
 
-  /* Reagent Emerald Accent */
-  --primary: #2f9e6f;
-  --primary-hover: #26865d;
-  --primary-tint: #1b382b;
-  --primary-border: #2f5e48;
+  --text-primary: #e8e6df;   /* warm bone ink */
+  --text-secondary: #a7b0aa; /* muted slate-sage */
+  --text-muted: #76807a;     /* quiet label gray */
 
-  --secondary: #6ea8dc;
-  --secondary-tint: #1b2c3b;
-  --secondary-border: #2f4d66;
+  /* Instrument Accents — calm amber & chalk sage */
+  --accent: #c98a32;         /* brass / Bunsen amber */
+  --accent-tint: #282115;
+  --accent-border: #594322;
 
-  /* Semantic Colors */
-  --safe: #4ade80;
-  --safe-tint: #163022;
-  --safe-border: #27583a;
+  --primary: #e8e6df;        /* solid bone action button */
+  --primary-ink: #151917;
+  --primary-hover: #ffffff;
+  --primary-tint: #242b27;
+  --primary-border: #404b45;
 
-  --warning: #f59e0b;
-  --warning-tint: #2e2412;
-  --warning-border: #59441d;
+  --secondary: #7ea3b8;      /* muted steel glass blue (stir/volume) */
+  --secondary-tint: #1b2429;
+  --secondary-border: #32444e;
 
-  --danger: #f87171;
-  --danger-tint: #311b1b;
-  --danger-border: #632f2f;
+  --safe: #6fa882;           /* muted chalk sage */
+  --safe-tint: #18261e;
+  --safe-border: #2c4a38;
+
+  --warning: #d49a3a;        /* warm ochre */
+  --warning-tint: #272115;
+  --warning-border: #52401f;
+
+  --danger: #d46a5b;         /* iron oxide rust */
+  --danger-tint: #2a1a18;
+  --danger-border: #5c322c;
 
   --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --glass-bg: #182520;
-  --glass-border: #2a3f36;
-  --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --glass-bg: #1b201d;
+  --glass-border: #2a312d;
+  --glass-shadow: none;
 }
 
 * {
@@ -61,7 +67,7 @@
   margin: 0;
   padding: 0;
   scrollbar-width: thin;
-  scrollbar-color: #2f473d transparent;
+  scrollbar-color: #2f3833 transparent;
 }
 
 ::-webkit-scrollbar {
@@ -72,11 +78,10 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #2f473d;
-  border-radius: 999px;
+  background: #2f3833;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #406053;
+  background: #435049;
 }
 
 body {
@@ -91,71 +96,73 @@ code {
   font-family: var(--mono);
 }
 
-/* Flat card utility */
+/* Flat architectural panel */
 .glass-panel {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: 10px;
-  box-shadow: var(--glass-shadow);
+  border-radius: 5px;
 }
 
 /* Inputs */
 input, select, textarea {
-  background: var(--bg-main);
+  background: var(--bg-well);
   border: 1px solid var(--border-subtle);
-  border-radius: 7px;
+  border-radius: 4px;
   color: var(--text-primary);
-  padding: 8px 12px;
+  padding: 7px 10px;
   font-family: inherit;
   font-size: 13px;
   outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.12s ease;
 }
 
 input::placeholder,
 textarea::placeholder {
-  color: #6b8579;
+  color: var(--text-muted);
 }
 
 input:focus, select:focus, textarea:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(47, 158, 111, 0.18);
+  border-color: var(--border-strong);
 }
 
-/* Buttons */
+/* Buttons — crisp, flat, tactile instrument keys */
 button {
   font-family: inherit;
   font-weight: 500;
-  border-radius: 7px;
+  border-radius: 4px;
   border: 1px solid transparent;
-  padding: 8px 14px;
+  padding: 7px 12px;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
+  font-size: 12.5px;
 }
 
 button:focus-visible,
 [role="button"]:focus-visible,
 input:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 1.5px solid var(--accent);
   outline-offset: 2px;
 }
 
 .btn-primary {
   background: var(--primary);
-  color: #ffffff;
+  color: var(--primary-ink);
   border-color: var(--primary);
+  font-weight: 600;
 }
 .btn-primary:hover:not(:disabled) {
   background: var(--primary-hover);
   border-color: var(--primary-hover);
 }
 .btn-primary:disabled {
-  opacity: 0.45;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  border-color: var(--border-subtle);
   cursor: not-allowed;
 }
 
@@ -170,28 +177,34 @@ textarea:focus-visible {
 }
 
 .btn-danger-soft {
-  background: var(--danger-tint);
+  background: transparent;
   color: var(--danger);
   border: 1px solid var(--danger-border);
 }
 .btn-danger-soft:hover:not(:disabled) {
-  background: #3d2121;
-  border-color: #7c3838;
+  background: var(--danger-tint);
 }
 
 .preset-btn {
-  font-size: 12px;
-  font-weight: 500;
-  padding: 5px 10px;
-  background: var(--bg-surface);
+  font-size: 11.5px;
+  font-weight: 400;
+  padding: 4px 8px;
+  background: transparent;
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
-  border-radius: 6px;
+  border-radius: 3px;
 }
 .preset-btn:hover {
-  border-color: var(--primary-border);
-  background: var(--primary-tint);
-  color: #86efac;
+  border-color: var(--border-strong);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
 }
 
 /* Utilities */
@@ -202,17 +215,18 @@ textarea:focus-visible {
 }
 
 .section-label {
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 10.5px;
+  font-weight: 500;
+  font-family: var(--mono);
   color: var(--text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
 }
 
 /* Main 3-column workbench layout */
 .app-container {
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr) 370px;
+  grid-template-columns: 272px minmax(0, 1fr) 364px;
   height: 100vh;
   overflow: hidden;
   background: var(--bg-main);
@@ -220,7 +234,7 @@ textarea:focus-visible {
 
 @media (max-width: 1200px) {
   .app-container {
-    grid-template-columns: 260px minmax(0, 1fr);
+    grid-template-columns: 250px minmax(0, 1fr);
     grid-template-rows: minmax(680px, auto) minmax(520px, auto);
     height: auto;
     min-height: 100vh;

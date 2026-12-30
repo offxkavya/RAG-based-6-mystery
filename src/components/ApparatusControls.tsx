@@ -1,5 +1,4 @@
 import React from 'react';
-import { Flame, Wind, Filter, Trash2, Plus, Sparkles, Sliders } from 'lucide-react';
 
 interface ApparatusControlsProps {
   onAdd: () => void;
@@ -38,70 +37,78 @@ export const ApparatusControls: React.FC<ApparatusControlsProps> = ({
     <div
       className="glass-panel"
       style={{
-        padding: '14px 16px',
+        padding: '12px 14px',
         display: 'flex',
         flexDirection: 'column',
-        gap: '12px'
+        gap: '10px'
       }}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h3 className="section-label">Bench Controls</h3>
+        <h3 className="section-label">Apparatus</h3>
         <button
           onClick={onReset}
           className="btn-danger-soft"
-          style={{ padding: '4px 10px', fontSize: '11.5px' }}
+          style={{ padding: '3px 8px', fontSize: '11px', fontFamily: 'var(--mono)' }}
         >
-          <Trash2 size={13} /> Clean Vessel
+          Clean vessel
         </button>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '8px' }}>
+      {/* Physical Instrument Action Row */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1.25fr 1fr 1fr 1fr', gap: '6px' }}>
         <button
           onClick={onAdd}
           disabled={!hasChemicalSelected}
           className="btn-primary"
-          style={{ padding: '9px 10px', fontSize: '12.5px' }}
+          style={{ padding: '8px 10px', fontSize: '12.5px' }}
         >
-          <Plus size={15} /> Add
+          + Add Reagent
         </button>
 
         <button
           onClick={onStir}
           className="btn-secondary"
           style={{
-            padding: '9px 10px',
+            padding: '8px 10px',
             fontSize: '12.5px',
-            background: isStirring ? 'var(--secondary-tint)' : 'var(--bg-subtle)',
             borderColor: isStirring ? 'var(--secondary-border)' : 'var(--border-subtle)',
-            color: isStirring ? 'var(--secondary)' : 'var(--text-primary)'
+            background: isStirring ? 'var(--secondary-tint)' : 'var(--bg-subtle)'
           }}
         >
-          <Wind size={15} /> Stir
+          <span
+            className="status-dot"
+            style={{ background: isStirring ? 'var(--secondary)' : 'var(--border-strong)' }}
+          />
+          Stir
         </button>
 
         <button
           onClick={onHeat}
           className="btn-secondary"
           style={{
-            padding: '9px 10px',
+            padding: '8px 10px',
             fontSize: '12.5px',
-            background: isHeating ? 'var(--danger-tint)' : 'var(--bg-subtle)',
             borderColor: isHeating ? 'var(--danger-border)' : 'var(--border-subtle)',
-            color: isHeating ? 'var(--danger)' : 'var(--text-primary)'
+            background: isHeating ? 'var(--danger-tint)' : 'var(--bg-subtle)'
           }}
         >
-          <Flame size={15} /> {isHeating ? 'Stop Heat' : 'Heat'}
+          <span
+            className="status-dot"
+            style={{ background: isHeating ? 'var(--danger)' : 'var(--border-strong)' }}
+          />
+          {isHeating ? 'Stop heat' : 'Heat'}
         </button>
 
         <button
           onClick={onFilter}
           className="btn-secondary"
-          style={{ padding: '9px 10px', fontSize: '12.5px' }}
+          style={{ padding: '8px 10px', fontSize: '12.5px' }}
         >
-          <Filter size={15} /> Filter
+          Filter
         </button>
       </div>
 
+      {/* Secondary Switches Row */}
       <div
         style={{
           display: 'flex',
@@ -109,61 +116,57 @@ export const ApparatusControls: React.FC<ApparatusControlsProps> = ({
           justifyContent: 'space-between',
           flexWrap: 'wrap',
           gap: '12px',
-          paddingTop: '10px',
+          paddingTop: '9px',
           borderTop: '1px solid var(--border-subtle)'
         }}
       >
-        {/* Excess reagent toggle */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12.5px', color: 'var(--text-secondary)' }}>
-          <Sparkles size={14} style={{ color: 'var(--primary)' }} />
-          <span>Add in excess</span>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={useExcess}
-            aria-label="Toggle add reagent in excess"
-            onClick={onToggleExcess}
+        {/* Excess switch */}
+        <label
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '8px',
+            fontSize: '12px',
+            color: 'var(--text-secondary)',
+            cursor: 'pointer'
+          }}
+        >
+          <input
+            type="checkbox"
+            checked={useExcess}
+            onChange={onToggleExcess}
             style={{
-              width: '36px',
-              height: '20px',
-              padding: '2px',
-              borderRadius: '999px',
-              background: useExcess ? 'var(--primary)' : '#2f473d',
-              border: 'none',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: useExcess ? 'flex-end' : 'flex-start'
+              width: '14px',
+              height: '14px',
+              accentColor: 'var(--accent)',
+              cursor: 'pointer',
+              padding: 0
             }}
-          >
-            <span
-              style={{
-                width: '16px',
-                height: '16px',
-                borderRadius: '50%',
-                background: '#ffffff',
-                boxShadow: '0 1px 2px rgba(0, 0, 0, 0.2)'
-              }}
-            />
-          </button>
-        </div>
+          />
+          Add in excess
+        </label>
 
-        {/* Titration Stopcock */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: '12.5px', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <Sliders size={14} style={{ color: 'var(--text-muted)' }} /> Burette valve
+        {/* Burette stopcock */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <span style={{ fontSize: '11.5px', fontFamily: 'var(--mono)', color: 'var(--text-muted)' }}>
+            Stopcock
           </span>
           <button
             onClick={onToggleTitration}
+            className="btn-secondary"
             style={{
-              fontSize: '12px',
-              padding: '4px 10px',
-              borderRadius: '6px',
-              background: isTitrating ? 'var(--danger-tint)' : 'var(--safe-tint)',
-              border: `1px solid ${isTitrating ? 'var(--danger-border)' : 'var(--safe-border)'}`,
-              color: isTitrating ? 'var(--danger)' : 'var(--safe)'
+              fontSize: '11.5px',
+              padding: '3px 9px',
+              borderColor: isTitrating ? 'var(--accent-border)' : 'var(--border-subtle)',
+              background: isTitrating ? 'var(--accent-tint)' : 'var(--bg-well)',
+              color: isTitrating ? 'var(--accent)' : 'var(--text-primary)'
             }}
           >
-            {isTitrating ? 'Close Stopcock' : 'Open Stopcock'}
+            <span
+              className="status-dot"
+              style={{ background: isTitrating ? 'var(--accent)' : 'var(--border-strong)' }}
+            />
+            {isTitrating ? 'Close' : 'Open'}
           </button>
         </div>
       </div>
@@ -174,14 +177,14 @@ export const ApparatusControls: React.FC<ApparatusControlsProps> = ({
             display: 'flex',
             alignItems: 'center',
             gap: '12px',
-            padding: '8px 10px',
-            background: 'var(--bg-main)',
+            padding: '7px 10px',
+            background: 'var(--bg-well)',
             border: '1px solid var(--border-subtle)',
-            borderRadius: '7px'
+            borderRadius: '4px'
           }}
         >
-          <span style={{ fontSize: '12px', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
-            Drip speed
+          <span style={{ fontSize: '11px', fontFamily: 'var(--mono)', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+            Drip rate
           </span>
           <input
             type="range"
@@ -190,10 +193,10 @@ export const ApparatusControls: React.FC<ApparatusControlsProps> = ({
             value={titrationRate}
             aria-label="Titration drip speed in drops per second"
             onChange={(e) => onRateChange(parseInt(e.target.value, 10))}
-            style={{ flex: 1, padding: 0, cursor: 'pointer', accentColor: 'var(--primary)', border: 'none', boxShadow: 'none' }}
+            style={{ flex: 1, padding: 0, cursor: 'pointer', accentColor: 'var(--accent)', border: 'none' }}
           />
-          <span style={{ fontSize: '11.5px', fontFamily: 'var(--mono)', color: 'var(--text-primary)', whiteSpace: 'nowrap' }}>
-            {titrationRate} drops/s
+          <span style={{ fontSize: '11px', fontFamily: 'var(--mono)', color: 'var(--text-primary)', whiteSpace: 'nowrap' }}>
+            {titrationRate}/s
           </span>
         </div>
       )}

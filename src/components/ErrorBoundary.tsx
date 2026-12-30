@@ -59,12 +59,12 @@ export class ErrorBoundary extends React.Component<
             }}
           >
             <AlertTriangle size={32} style={{ color: 'var(--danger)' }} />
-            <h1 style={{ fontSize: '18px', fontWeight: 600 }}>Lab Session Interrupted</h1>
+            <h1 style={{ fontSize: '17px', fontWeight: 600 }}>Session interrupted</h1>
             <p style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
               {this.state.message}
             </p>
             <button onClick={this.handleReload} className="btn-primary" style={{ marginTop: '6px' }}>
-              <RotateCcw size={15} /> Reload Virtual Lab
+              <RotateCcw size={14} /> Reload
             </button>
           </div>
         </div>

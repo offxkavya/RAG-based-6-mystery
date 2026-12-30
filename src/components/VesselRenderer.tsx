@@ -314,8 +314,8 @@ export const VesselRenderer: React.FC<VesselRendererProps> = ({
       }
 
       // 6. Glassware outline & graduation marks
-      ctx.strokeStyle = '#7e9b8e';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#8e9993';
+      ctx.lineWidth = 1.8;
 
       if (type === 'test_tube') {
         ctx.beginPath();
@@ -367,10 +367,10 @@ export const VesselRenderer: React.FC<VesselRendererProps> = ({
         ctx.stroke();
 
         // Stopcock bar
-        ctx.fillStyle = '#2f9e6f';
+        ctx.fillStyle = '#c98a32';
         ctx.fillRect(width / 2 - 14, height - 30, 28, 4);
 
-        ctx.strokeStyle = 'rgba(181, 199, 190, 0.55)';
+        ctx.strokeStyle = 'rgba(181, 190, 185, 0.5)';
         ctx.lineWidth = 1;
         for (let t = 22; t < height - 42; t += 14) {
           ctx.beginPath();
@@ -427,27 +427,25 @@ export const VesselRenderer: React.FC<VesselRendererProps> = ({
         <div
           style={{
             position: 'absolute',
-            right: '-32px',
+            right: '-34px',
             top: '36%',
             transform: 'translateY(-50%)',
-            background: 'var(--bg-main)',
+            background: 'var(--bg-surface)',
             border: '1px solid var(--border-subtle)',
-            borderRadius: '8px',
-            padding: '8px 6px',
+            borderRadius: '4px',
+            padding: '7px 6px',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
             gap: '6px',
-            boxShadow: '0 1px 2px rgba(0, 0, 0, 0.25)',
             pointerEvents: 'none'
           }}
         >
           <div
             style={{
-              width: '4px',
+              width: '3px',
               height: '58px',
-              background: '#2a3f36',
-              borderRadius: '999px',
+              background: 'var(--border-subtle)',
               position: 'relative',
               overflow: 'hidden'
             }}
@@ -458,7 +456,7 @@ export const VesselRenderer: React.FC<VesselRendererProps> = ({
                 bottom: 0,
                 width: '100%',
                 height: `${Math.min(100, Math.max(10, ((temperature - 20) / 80) * 100))}%`,
-                background: temperature > 50 ? '#ef4444' : '#2f9e6f',
+                background: temperature > 50 ? '#d46a5b' : '#c98a32',
                 transition: 'height 0.4s ease, background-color 0.4s ease'
               }}
             />

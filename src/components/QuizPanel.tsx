@@ -7,13 +7,13 @@ import {
   getWeakestCategory
 } from '../services/quizService';
 import type { QuizQuestion, StudentMastery } from '../services/quizService';
-import { Award, CheckCircle, XCircle, ArrowRight, BrainCircuit, RotateCcw } from 'lucide-react';
-import confetti from 'canvas-confetti';
 
 interface QuizPanelProps {
   mastery: StudentMastery;
   onUpdateMastery: (newMastery: StudentMastery) => void;
 }
+
+const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
 
 export const QuizPanel: React.FC<QuizPanelProps> = ({
   mastery,
@@ -35,26 +35,16 @@ export const QuizPanel: React.FC<QuizPanelProps> = ({
     setIsAnswered(true);
 
     const isCorrect = optionIndex === currentQuestion.correctAnswerIndex;
-
     if (isCorrect) {
       setStreak(prev => prev + 1);
       setCorrectCount(prev => prev + 1);
-      confetti({
-        particleCount: 40,
-        spread: 45,
-        origin: { y: 0.8 },
-        colors: ['#2f9e6f', '#4ade80', '#6ea8dc']
-      });
     } else {
       setStreak(0);
     }
 
     const cat = currentQuestion.category;
     const updatedVal = updateMastery(mastery[cat], isCorrect);
-    onUpdateMastery({
-      ...mastery,
-      [cat]: updatedVal
-    });
+    onUpdateMastery({ ...mastery, [cat]: updatedVal });
     setAnsweredIds(prev => [...prev, currentQuestion.id]);
   };
 
@@ -84,88 +74,52 @@ export const QuizPanel: React.FC<QuizPanelProps> = ({
         display: 'flex',
         flexDirection: 'column',
         height: '100%',
-        padding: '16px',
+        padding: '14px 16px',
         background: 'var(--bg-surface)',
         overflowY: 'auto'
       }}
     >
       {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', paddingBottom: '10px', borderBottom: '1px solid var(--border-subtle)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <BrainCircuit size={18} style={{ color: 'var(--primary)' }} />
-          <div>
-            <h2 style={{ fontSize: '14.5px', fontWeight: 600, color: 'var(--text-primary)', lineHeight: 1.2 }}>
-              Viva Practice
-            </h2>
-            <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums' }}>
-              Score {correctCount}/{answeredIds.length} · Avg {avgPercent}%
-            </span>
-          </div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', paddingBottom: '10px', borderBottom: '1px solid var(--border-subtle)' }}>
+        <div>
+          <h2 className="section-label">Viva Quiz</h2>
+          <span style={{ fontSize: '11px', fontFamily: 'var(--mono)', color: 'var(--text-muted)' }}>
+            {correctCount}/{answeredIds.length} correct · avg {avgPercent}% · streak {streak}
+          </span>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '4px',
-              background: 'var(--bg-subtle)',
-              padding: '3px 8px',
-              borderRadius: '6px',
-              border: '1px solid var(--border-subtle)'
-            }}
-            title="Current streak"
-          >
-            <Award size={12} style={{ color: 'var(--warning)' }} />
-            <span style={{ fontSize: '11.5px', fontWeight: 600, color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums' }}>
-              {streak}
-            </span>
-          </div>
-          <button
-            onClick={handleResetQuiz}
-            className="btn-danger-soft"
-            title="Reset quiz mastery to baseline (15%)"
-            aria-label="Reset quiz mastery"
-            style={{ padding: '5px', borderRadius: '6px' }}
-          >
-            <RotateCcw size={13} />
-          </button>
-        </div>
+        <button
+          onClick={handleResetQuiz}
+          className="preset-btn"
+          style={{ fontSize: '11px', padding: '4px 8px' }}
+          title="Reset quiz mastery to baseline (15%)"
+        >
+          Reset
+        </button>
       </div>
 
       {/* Question Card */}
-      <div
-        style={{
-          background: 'var(--bg-main)',
-          border: '1px solid var(--border-subtle)',
-          borderRadius: '8px',
-          padding: '14px',
-          marginBottom: '16px'
-        }}
-      >
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '18px' }}>
         <span
           style={{
             fontSize: '10.5px',
+            fontFamily: 'var(--mono)',
             textTransform: 'uppercase',
-            letterSpacing: '0.05em',
-            color: 'var(--primary)',
-            fontWeight: 600,
-            background: 'var(--primary-tint)',
-            border: '1px solid var(--primary-border)',
-            padding: '2px 7px',
-            borderRadius: '5px'
+            letterSpacing: '0.07em',
+            color: 'var(--accent)'
           }}
         >
           {currentQuestion.category.replace('_', ' ')}
         </span>
-        <h4 style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-primary)', marginTop: '10px', lineHeight: 1.45 }}>
+        <h4 style={{ fontSize: '13.5px', fontWeight: 500, color: 'var(--text-primary)', lineHeight: 1.5 }}>
           {currentQuestion.question}
         </h4>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '7px', marginTop: '14px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '4px' }}>
           {currentQuestion.options.map((opt, idx) => {
             let border = '1px solid var(--border-subtle)';
-            let bg = 'var(--bg-surface)';
+            let bg = 'var(--bg-well)';
             let textColor = 'var(--text-primary)';
+            let letterColor = 'var(--text-muted)';
             let cursor: React.CSSProperties['cursor'] = 'pointer';
 
             if (isAnswered) {
@@ -174,12 +128,13 @@ export const QuizPanel: React.FC<QuizPanelProps> = ({
                 border = '1px solid var(--safe-border)';
                 bg = 'var(--safe-tint)';
                 textColor = 'var(--safe)';
+                letterColor = 'var(--safe)';
               } else if (idx === selectedOption) {
                 border = '1px solid var(--danger-border)';
                 bg = 'var(--danger-tint)';
                 textColor = 'var(--danger)';
+                letterColor = 'var(--danger)';
               } else {
-                bg = 'var(--bg-surface)';
                 textColor = 'var(--text-muted)';
               }
             }
@@ -192,25 +147,23 @@ export const QuizPanel: React.FC<QuizPanelProps> = ({
                 style={{
                   width: '100%',
                   textAlign: 'left',
-                  padding: '9px 12px',
-                  borderRadius: '7px',
+                  padding: '8px 10px',
+                  borderRadius: '4px',
                   border,
                   background: bg,
                   color: textColor,
                   fontSize: '12.5px',
-                  fontWeight: isAnswered && idx === currentQuestion.correctAnswerIndex ? 600 : 400,
+                  fontWeight: isAnswered && idx === currentQuestion.correctAnswerIndex ? 500 : 400,
                   cursor,
-                  justifyContent: 'space-between',
-                  gap: '8px'
+                  justifyContent: 'flex-start',
+                  alignItems: 'flex-start',
+                  gap: '9px'
                 }}
               >
-                <span>{opt}</span>
-                {isAnswered && idx === currentQuestion.correctAnswerIndex && (
-                  <CheckCircle size={15} style={{ color: 'var(--safe)', flexShrink: 0 }} />
-                )}
-                {isAnswered && idx === selectedOption && idx !== currentQuestion.correctAnswerIndex && (
-                  <XCircle size={15} style={{ color: 'var(--danger)', flexShrink: 0 }} />
-                )}
+                <span style={{ fontFamily: 'var(--mono)', fontSize: '11px', color: letterColor, marginTop: '1px', flexShrink: 0 }}>
+                  {OPTION_LETTERS[idx]}.
+                </span>
+                <span style={{ flex: 1, lineHeight: 1.45 }}>{opt}</span>
               </button>
             );
           })}
@@ -219,20 +172,15 @@ export const QuizPanel: React.FC<QuizPanelProps> = ({
         {isAnswered && (
           <div
             style={{
-              marginTop: '12px',
-              padding: '10px 12px',
-              borderRadius: '7px',
-              background: 'var(--bg-surface)',
-              border: '1px solid var(--border-subtle)',
-              borderLeft: `3px solid ${selectedOption === currentQuestion.correctAnswerIndex ? 'var(--safe)' : 'var(--danger)'}`,
-              fontSize: '12.5px',
+              marginTop: '4px',
+              padding: '9px 11px',
+              background: 'var(--bg-well)',
+              borderLeft: `2px solid ${selectedOption === currentQuestion.correctAnswerIndex ? 'var(--safe)' : 'var(--danger)'}`,
+              fontSize: '12px',
               color: 'var(--text-secondary)',
               lineHeight: 1.5
             }}
           >
-            <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '2px', fontSize: '12px' }}>
-              Explanation
-            </strong>
             {currentQuestion.explanation}
           </div>
         )}
@@ -241,24 +189,24 @@ export const QuizPanel: React.FC<QuizPanelProps> = ({
           <button
             onClick={handleNext}
             className="btn-primary"
-            style={{ width: '100%', marginTop: '12px', padding: '8px 14px', fontSize: '13px' }}
+            style={{ width: '100%', padding: '8px 12px', fontSize: '12.5px' }}
           >
-            Next Question <ArrowRight size={14} />
+            Next question →
           </button>
         )}
       </div>
 
-      {/* Mastery Bars */}
+      {/* Mastery Breakdown */}
       <div style={{ marginTop: 'auto', paddingTop: '12px', borderTop: '1px solid var(--border-subtle)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '10px', gap: '8px' }}>
-          <h4 className="section-label">Concept Mastery (BKT)</h4>
+          <h4 className="section-label">Mastery (BKT)</h4>
           {mastery[weakestCategory] < 0.5 && (
-            <span style={{ fontSize: '11px', color: 'var(--warning)', fontWeight: 500, textTransform: 'capitalize' }}>
-              Focus: {weakestCategory.replace('_', ' ')}
+            <span style={{ fontSize: '10.5px', fontFamily: 'var(--mono)', color: 'var(--warning)', textTransform: 'lowercase' }}>
+              focus: {weakestCategory.replace('_', ' ')}
             </span>
           )}
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           {Object.entries(mastery).map(([cat, val]) => {
             const displayCat = cat.replace('_', ' ');
             const percent = Math.round(val * 100);
@@ -267,21 +215,20 @@ export const QuizPanel: React.FC<QuizPanelProps> = ({
             else if (val > 0.4) barColor = 'var(--warning)';
 
             return (
-              <div key={cat} style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--text-secondary)' }}>
+              <div key={cat} style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11.5px', color: 'var(--text-secondary)' }}>
                   <span style={{ textTransform: 'capitalize' }}>{displayCat}</span>
-                  <span style={{ color: barColor, fontWeight: 600, fontFamily: 'var(--mono)', fontVariantNumeric: 'tabular-nums' }}>
+                  <span style={{ fontFamily: 'var(--mono)', fontSize: '11px', color: 'var(--text-muted)' }}>
                     {percent}%
                   </span>
                 </div>
-                <div style={{ width: '100%', height: '6px', background: 'var(--bg-subtle)', borderRadius: '999px', overflow: 'hidden' }}>
+                <div style={{ width: '100%', height: '3px', background: 'var(--bg-well)', overflow: 'hidden' }}>
                   <div
                     style={{
                       height: '100%',
                       background: barColor,
                       width: `${percent}%`,
-                      borderRadius: '999px',
-                      transition: 'width 0.4s ease, background-color 0.3s ease'
+                      transition: 'width 0.35s ease'
                     }}
                   />
                 </div>

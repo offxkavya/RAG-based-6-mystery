@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { CHEMICAL_DATABASE } from '../services/chemicalDb';
-import { FlaskConical, ShieldAlert, Search, X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 
 interface ChemicalShelfProps {
   onSelectChemical: (chemId: string) => void;
@@ -11,8 +11,15 @@ type CategoryType = 'all' | 'cation_salt' | 'anion_salt' | 'acid_base' | 'reagen
 
 function swatchColor(raw: string): string {
   const n = raw.trim().toLowerCase();
-  if (n === '#ffffff' || n === '#f8fafc' || n.startsWith('rgba(255, 255, 255') || n.startsWith('rgba(240, 240, 250') || n.startsWith('rgba(230, 230, 240') || n.startsWith('rgba(240, 240, 240')) {
-    return '#e2e8f0';
+  if (
+    n === '#ffffff' ||
+    n === '#f8fafc' ||
+    n.startsWith('rgba(255, 255, 255') ||
+    n.startsWith('rgba(240, 240, 250') ||
+    n.startsWith('rgba(230, 230, 240') ||
+    n.startsWith('rgba(240, 240, 240')
+  ) {
+    return '#cfd6d2';
   }
   return raw;
 }
@@ -28,7 +35,7 @@ export const ChemicalShelf: React.FC<ChemicalShelfProps> = ({
     { label: 'All', value: 'all' },
     { label: 'Cations', value: 'cation_salt' },
     { label: 'Anions', value: 'anion_salt' },
-    { label: 'Acids & Bases', value: 'acid_base' },
+    { label: 'Acids/Bases', value: 'acid_base' },
     { label: 'Reagents', value: 'reagent_indicator' },
     { label: 'Organic', value: 'organic' }
   ];
@@ -59,43 +66,30 @@ export const ChemicalShelf: React.FC<ChemicalShelfProps> = ({
         display: 'flex',
         flexDirection: 'column',
         height: '100%',
-        padding: '16px',
+        padding: '16px 14px 12px',
         background: 'var(--bg-surface)',
         borderRight: '1px solid var(--border-subtle)',
         overflow: 'hidden'
       }}
     >
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <FlaskConical size={18} style={{ color: 'var(--primary)' }} />
-          <h2 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text-primary)' }}>Reagents</h2>
-        </div>
-        <span
-          style={{
-            fontSize: '11px',
-            fontWeight: 500,
-            fontFamily: 'var(--mono)',
-            color: 'var(--text-muted)',
-            background: 'var(--bg-subtle)',
-            padding: '1px 7px',
-            borderRadius: '999px'
-          }}
-        >
-          {filteredChemicals.length}
+      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: '12px' }}>
+        <h2 className="section-label">Reagent Shelf</h2>
+        <span style={{ fontSize: '11px', fontFamily: 'var(--mono)', color: 'var(--text-faint)' }}>
+          {filteredChemicals.length} items
         </span>
       </div>
 
       {/* Search */}
       <div style={{ position: 'relative', marginBottom: '10px' }}>
         <Search
-          size={14}
+          size={13}
           style={{
             position: 'absolute',
-            left: '10px',
+            left: '9px',
             top: '50%',
             transform: 'translateY(-50%)',
-            color: '#9ca3af',
+            color: 'var(--text-muted)',
             pointerEvents: 'none'
           }}
         />
@@ -103,9 +97,9 @@ export const ChemicalShelf: React.FC<ChemicalShelfProps> = ({
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search name or formula..."
+          placeholder="Filter by name or formula"
           aria-label="Search reagents"
-          style={{ width: '100%', padding: '7px 28px 7px 31px', fontSize: '12.5px', background: 'var(--bg-main)' }}
+          style={{ width: '100%', padding: '6px 26px 6px 28px', fontSize: '12px' }}
         />
         {searchQuery && (
           <button
@@ -114,7 +108,7 @@ export const ChemicalShelf: React.FC<ChemicalShelfProps> = ({
             aria-label="Clear search"
             style={{
               position: 'absolute',
-              right: '6px',
+              right: '4px',
               top: '50%',
               transform: 'translateY(-50%)',
               padding: '2px',
@@ -122,19 +116,19 @@ export const ChemicalShelf: React.FC<ChemicalShelfProps> = ({
               color: 'var(--text-muted)'
             }}
           >
-            <X size={13} />
+            <X size={12} />
           </button>
         )}
       </div>
 
-      {/* Category Filter */}
+      {/* Category Underline Tabs */}
       <div
         style={{
           display: 'flex',
-          gap: '4px',
+          gap: '2px',
           flexWrap: 'wrap',
-          marginBottom: '12px',
-          paddingBottom: '12px',
+          marginBottom: '10px',
+          paddingBottom: '8px',
           borderBottom: '1px solid var(--border-subtle)'
         }}
       >
@@ -145,13 +139,14 @@ export const ChemicalShelf: React.FC<ChemicalShelfProps> = ({
               key={cat.value}
               onClick={() => setActiveCategory(cat.value)}
               style={{
-                padding: '4px 9px',
-                fontSize: '11.5px',
-                fontWeight: active ? 600 : 500,
-                borderRadius: '6px',
-                background: active ? 'var(--primary-tint)' : 'transparent',
-                border: `1px solid ${active ? 'var(--primary-border)' : 'transparent'}`,
-                color: active ? 'var(--primary)' : 'var(--text-secondary)'
+                padding: '3px 6px',
+                fontSize: '11px',
+                fontWeight: active ? 600 : 400,
+                borderRadius: '2px',
+                background: active ? 'var(--bg-subtle)' : 'transparent',
+                border: 'none',
+                borderBottom: active ? '1.5px solid var(--accent)' : '1.5px solid transparent',
+                color: active ? 'var(--text-primary)' : 'var(--text-muted)'
               }}
             >
               {cat.label}
@@ -167,20 +162,21 @@ export const ChemicalShelf: React.FC<ChemicalShelfProps> = ({
           overflowY: 'auto',
           display: 'flex',
           flexDirection: 'column',
-          gap: '4px',
+          gap: '1px',
           paddingRight: '2px'
         }}
       >
         {filteredChemicals.length === 0 ? (
-          <div style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: '12.5px', padding: '28px 8px' }}>
-            No reagents match &ldquo;{searchQuery}&rdquo;.
+          <div style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: '12px', padding: '28px 8px' }}>
+            No matches for &ldquo;{searchQuery}&rdquo;
           </div>
         ) : filteredChemicals.map(chem => {
           const isSelected = selectedChemicalId === chem.id;
+          const isHighHazard = chem.safetyFlags.includes('toxic') || chem.safetyFlags.includes('carcinogen');
+          const isMidHazard = chem.safetyFlags.includes('corrosive') || chem.safetyFlags.includes('flammable') || chem.safetyFlags.includes('oxidizer');
           const tooltip = chem.hazardsDescription
             ? `${chem.description} — Caution: ${chem.hazardsDescription}`
             : chem.description;
-          const dotColor = swatchColor(chem.color);
 
           return (
             <div
@@ -197,42 +193,42 @@ export const ChemicalShelf: React.FC<ChemicalShelfProps> = ({
                 }
               }}
               style={{
-                padding: '9px 10px',
-                borderRadius: '7px',
-                background: isSelected ? 'var(--primary-tint)' : 'transparent',
-                border: `1px solid ${isSelected ? 'var(--primary-border)' : 'transparent'}`,
+                padding: '7px 8px 7px 9px',
+                borderRadius: '3px',
+                background: isSelected ? 'var(--bg-subtle)' : 'transparent',
+                borderLeft: isSelected ? '2px solid var(--accent)' : '2px solid transparent',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '10px',
-                transition: 'background-color 0.12s ease, border-color 0.12s ease'
+                gap: '9px',
+                transition: 'background-color 0.1s ease'
               }}
               onMouseEnter={(e) => {
-                if (!isSelected) e.currentTarget.style.background = 'var(--bg-subtle)';
+                if (!isSelected) e.currentTarget.style.background = 'rgba(255, 255, 255, 0.03)';
               }}
               onMouseLeave={(e) => {
                 if (!isSelected) e.currentTarget.style.background = 'transparent';
               }}
             >
-              {/* Flat color swatch */}
+              {/* Small square reagent swatch */}
               <span
                 style={{
-                  width: '14px',
-                  height: '14px',
-                  borderRadius: '50%',
-                  background: dotColor,
-                  border: '1px solid rgba(237, 243, 239, 0.25)',
+                  width: '10px',
+                  height: '10px',
+                  borderRadius: '2px',
+                  background: swatchColor(chem.color),
+                  border: '1px solid rgba(232, 230, 223, 0.25)',
                   flexShrink: 0
                 }}
               />
 
-              {/* Info */}
+              {/* Label */}
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div
                   style={{
-                    fontSize: '13px',
-                    fontWeight: isSelected ? 600 : 500,
-                    color: isSelected ? 'var(--primary)' : 'var(--text-primary)',
+                    fontSize: '12.5px',
+                    fontWeight: isSelected ? 600 : 400,
+                    color: isSelected ? 'var(--text-primary)' : 'var(--text-secondary)',
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis'
@@ -240,34 +236,53 @@ export const ChemicalShelf: React.FC<ChemicalShelfProps> = ({
                 >
                   {chem.name}
                 </div>
-                <div style={{ display: 'flex', gap: '6px', alignItems: 'center', marginTop: '1px' }}>
-                  <code style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
+                <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                  <code style={{ fontSize: '10.5px', color: 'var(--text-muted)' }}>
                     {chem.formula}
                   </code>
-                  <span style={{ fontSize: '10.5px', color: 'var(--text-muted)', textTransform: 'capitalize' }}>
+                  <span style={{ fontSize: '10px', color: 'var(--text-faint)' }}>
                     {chem.state}
                   </span>
                 </div>
               </div>
 
-              {/* Hazard Icons */}
-              {chem.safetyFlags.length > 0 && (
-                <div style={{ display: 'flex', gap: '3px', flexShrink: 0 }}>
-                  {(chem.safetyFlags.includes('toxic') || chem.safetyFlags.includes('carcinogen')) && (
-                    <span title={chem.hazardsDescription || 'Toxic / Hazardous Substance'}>
-                      <ShieldAlert size={13} style={{ color: 'var(--danger)' }} />
-                    </span>
-                  )}
-                  {(chem.safetyFlags.includes('corrosive') || chem.safetyFlags.includes('flammable') || chem.safetyFlags.includes('oxidizer')) && (
-                    <span title={chem.hazardsDescription || 'Corrosive / Reactive Substance'}>
-                      <ShieldAlert size={13} style={{ color: 'var(--warning)' }} />
-                    </span>
-                  )}
-                </div>
+              {/* Quiet hazard dot */}
+              {(isHighHazard || isMidHazard) && (
+                <span
+                  title={chem.hazardsDescription || (isHighHazard ? 'Toxic' : 'Corrosive / reactive')}
+                  style={{
+                    width: '6px',
+                    height: '6px',
+                    borderRadius: '50%',
+                    background: isHighHazard ? 'var(--danger)' : 'var(--warning)',
+                    flexShrink: 0
+                  }}
+                />
               )}
             </div>
           );
         })}
+      </div>
+
+      {/* Tiny Legend */}
+      <div
+        style={{
+          marginTop: '8px',
+          paddingTop: '8px',
+          borderTop: '1px solid var(--border-subtle)',
+          display: 'flex',
+          gap: '12px',
+          fontSize: '10px',
+          fontFamily: 'var(--mono)',
+          color: 'var(--text-muted)'
+        }}
+      >
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+          <span className="status-dot" style={{ background: 'var(--danger)' }} /> toxic
+        </span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+          <span className="status-dot" style={{ background: 'var(--warning)' }} /> corrosive
+        </span>
       </div>
     </aside>
   );

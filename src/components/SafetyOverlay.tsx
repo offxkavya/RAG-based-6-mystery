@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { AlertOctagon, ShieldAlert, RotateCcw, Play } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import type { SafetyReport } from '../services/safetyClassifier';
 
 interface SafetyOverlayProps {
@@ -28,7 +28,6 @@ export const SafetyOverlay: React.FC<SafetyOverlayProps> = ({
 
   const isHighDanger = report.dangerLevel === 'high';
   const color = isHighDanger ? 'var(--danger)' : 'var(--warning)';
-  const tint = isHighDanger ? 'var(--danger-tint)' : 'var(--warning-tint)';
   const border = isHighDanger ? 'var(--danger-border)' : 'var(--warning-border)';
 
   return (
@@ -42,7 +41,7 @@ export const SafetyOverlay: React.FC<SafetyOverlayProps> = ({
         left: 0,
         width: '100vw',
         height: '100vh',
-        background: 'rgba(8, 14, 11, 0.65)',
+        background: 'rgba(10, 13, 11, 0.72)',
         zIndex: 9999,
         display: 'flex',
         alignItems: 'center',
@@ -52,70 +51,53 @@ export const SafetyOverlay: React.FC<SafetyOverlayProps> = ({
     >
       <div
         style={{
-          maxWidth: '520px',
+          maxWidth: '480px',
           width: '100%',
           background: 'var(--bg-surface)',
           border: `1px solid ${border}`,
           borderTop: `3px solid ${color}`,
-          borderRadius: '10px',
-          boxShadow: '0 20px 40px rgba(0, 0, 0, 0.45)',
-          padding: '24px',
+          borderRadius: '4px',
+          padding: '22px',
           display: 'flex',
           flexDirection: 'column',
-          gap: '16px'
+          gap: '14px'
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div
-            style={{
-              background: tint,
-              border: `1px solid ${border}`,
-              borderRadius: '8px',
-              padding: '9px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}
-          >
-            {isHighDanger ? (
-              <AlertOctagon size={24} style={{ color }} />
-            ) : (
-              <ShieldAlert size={24} style={{ color }} />
-            )}
-          </div>
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
+          <AlertTriangle size={18} style={{ color, marginTop: '2px', flexShrink: 0 }} />
           <div>
             <span
               style={{
-                fontSize: '11px',
-                fontWeight: 600,
+                fontSize: '10.5px',
+                fontFamily: 'var(--mono)',
                 textTransform: 'uppercase',
-                letterSpacing: '0.06em',
+                letterSpacing: '0.07em',
                 color
               }}
             >
-              {report.dangerLevel} hazard warning
+              {report.dangerLevel} hazard
             </span>
-            <h3 id="safety-overlay-title" style={{ fontSize: '17px', fontWeight: 600, color: 'var(--text-primary)', marginTop: '2px' }}>
-              {report.hazardTitle || 'Dangerous Chemical Combination'}
+            <h3 id="safety-overlay-title" style={{ fontSize: '16px', fontWeight: 600, color: 'var(--text-primary)', marginTop: '2px' }}>
+              {report.hazardTitle || 'Incompatible Chemical Mixture'}
             </h3>
           </div>
         </div>
 
-        <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+        <p style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
           {report.explanation}
         </p>
 
         {report.precautions && report.precautions.length > 0 && (
           <div
             style={{
-              background: 'var(--bg-main)',
-              padding: '12px 14px',
-              borderRadius: '8px',
+              background: 'var(--bg-well)',
+              padding: '10px 12px',
+              borderRadius: '4px',
               border: '1px solid var(--border-subtle)'
             }}
           >
-            <span className="section-label">Safety Protocols</span>
-            <ul style={{ paddingLeft: '18px', fontSize: '12.5px', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '5px', marginTop: '6px' }}>
+            <span className="section-label">Precautions</span>
+            <ul style={{ paddingLeft: '16px', fontSize: '12px', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '4px', marginTop: '5px' }}>
               {report.precautions.map((prec, i) => (
                 <li key={i}>{prec}</li>
               ))}
@@ -123,21 +105,21 @@ export const SafetyOverlay: React.FC<SafetyOverlayProps> = ({
           </div>
         )}
 
-        <div style={{ display: 'flex', gap: '10px', marginTop: '4px' }}>
+        <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
           <button
             onClick={onReset}
             className="btn-primary"
-            style={{ flex: 1, padding: '9px 14px', fontSize: '13px' }}
+            style={{ flex: 1, padding: '8px 12px', fontSize: '12.5px' }}
           >
-            <RotateCcw size={15} /> Reset Vessel (Safe)
+            Reset vessel
           </button>
 
           <button
             onClick={onDismiss}
             className="btn-danger-soft"
-            style={{ flex: 1, padding: '9px 14px', fontSize: '13px' }}
+            style={{ flex: 1, padding: '8px 12px', fontSize: '12.5px' }}
           >
-            <Play size={15} /> {hasPendingAction ? 'Proceed in Simulation' : 'Continue'}
+            {hasPendingAction ? 'Proceed anyway' : 'Dismiss'}
           </button>
         </div>
       </div>
