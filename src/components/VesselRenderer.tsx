@@ -32,6 +32,33 @@ function isDarkColor(raw: string): boolean {
   return n === '#111827' || n === '#1f2937' || n === '#78350f' || n === '#7c2d12' || n === '#7f1d1d' || n === '#1e3a8a';
 }
 
+/**
+ * Resolves gas fume & bubble colors so every evolved gas is clearly visible
+ * against the dark blue glassware stage.
+ */
+function resolveGasVisual(name: string, rawColor: string): { color: string; isColored: boolean; label: string } {
+  const gas = (name || '').toUpperCase();
+  if (gas.includes('NO2')) {
+    return { color: '#ea580c', isColored: true, label: 'brown fumes' };
+  }
+  if (gas.includes('BR2')) {
+    return { color: '#d97706', isColored: true, label: 'red-brown' };
+  }
+  if (gas.includes('I2')) {
+    return { color: '#a855f7', isColored: true, label: 'violet' };
+  }
+  if (gas.includes('CL2')) {
+    return { color: '#a3e635', isColored: true, label: 'green-yellow' };
+  }
+  if (gas.includes('H2S')) {
+    return { color: '#fef08a', isColored: false, label: 'colorless' };
+  }
+  if (rawColor && !rawColor.includes('255, 255, 255') && !rawColor.includes('240, 240, 240') && !rawColor.includes('241, 245, 249')) {
+    return { color: rawColor, isColored: true, label: '' };
+  }
+  return { color: '#cbd5e1', isColored: false, label: gas.includes('VAPOR') ? 'steam' : 'colorless' };
+}
+
 export const VesselRenderer: React.FC<VesselRendererProps> = ({
   type,
   outcome,
@@ -212,32 +239,31 @@ export const VesselRenderer: React.FC<VesselRendererProps> = ({
           ctx.stroke();
         }
 
-        // 4. Gas bubbles
+        // 4. Gas bubbles (tinted with the actual evolved gas color)
         if (outcome.gas.present) {
-          if (Math.random() < 0.16 && bubbles.current.length < 28) {
+          const gasVis = resolveGasVisual(outcome.gas.name, outcome.gas.color);
+          if (Math.random() < 0.22 && bubbles.current.length < 32) {
             bubbles.current.push({
               x: 20 + Math.random() * (width - 40),
               y: bottomY - 4,
-              speed: 0.7 + Math.random() * 1.4,
-              radius: Math.random() * 2.2 + 1,
-              opacity: 0.75
+              speed: 0.8 + Math.random() * 1.5,
+              radius: Math.random() * 2.4 + 1.2,
+              opacity: 0.9
             });
           }
 
           bubbles.current.forEach((b, index) => {
             ctx.globalAlpha = b.opacity;
-            ctx.fillStyle = 'rgba(237, 243, 239, 0.5)';
-            ctx.strokeStyle = outcome.gas.color && !outcome.gas.color.includes('255, 255, 255')
-              ? outcome.gas.color
-              : 'rgba(237, 243, 239, 0.75)';
-            ctx.lineWidth = 1;
+            ctx.fillStyle = gasVis.isColored ? gasVis.color : 'rgba(226, 232, 240, 0.72)';
+            ctx.strokeStyle = gasVis.isColored ? '#fef3c7' : 'rgba(241, 245, 249, 0.9)';
+            ctx.lineWidth = 0.8;
             ctx.beginPath();
             ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
 
             b.y -= b.speed;
-            b.x += Math.sin(Date.now() * 0.01 + index) * 0.2;
+            b.x += Math.sin(Date.now() * 0.01 + index) * 0.25;
             if (b.y < topY + 5) b.opacity -= 0.08;
           });
           bubbles.current = bubbles.current.filter(b => b.y > topY && b.opacity > 0);
@@ -292,19 +318,31 @@ export const VesselRenderer: React.FC<VesselRendererProps> = ({
 
         ctx.restore();
 
-        // 5b. Gas fumes / steam above meniscus
+        // 5b. Visible gas headspace cloud + rising fumes / steam above meniscus
         if (outcome.gas.present || temperatureRef.current > 70) {
           ctx.save();
-          const coloredGas = outcome.gas.present && outcome.gas.color && !outcome.gas.color.includes('255, 255, 255');
-          const vaporColor = coloredGas ? outcome.gas.color : '#cbd8d1';
+          const gasVis = outcome.gas.present
+            ? resolveGasVisual(outcome.gas.name, outcome.gas.color)
+            : { color: '#cbd5e1', isColored: false, label: 'steam' };
+
+          // Fill upper vessel headspace when colored gas evolves (NO2, Br2, I2, Cl2)
+          if (outcome.gas.present && gasVis.isColored && type !== 'burette') {
+            ctx.fillStyle = gasVis.color;
+            ctx.globalAlpha = 0.28;
+            ctx.fillRect(15, 16, width - 30, Math.max(0, topY - 16));
+          }
+
+          // Rising fume / vapor puffs inside upper neck & out the vessel mouth
           const t = Date.now() * 0.0022;
-          for (let i = 0; i < 4; i++) {
-            const vx = width / 2 + Math.sin(t + i * 1.7) * 16;
-            const progress = (t * 0.6 + i * 0.25) % 1;
-            const vy = topY - 12 - progress * 40;
-            const radius = 8 + progress * 12;
-            ctx.globalAlpha = (1 - progress) * (coloredGas ? 0.35 : 0.2);
-            ctx.fillStyle = vaporColor;
+          const puffCount = gasVis.isColored ? 7 : 5;
+          for (let i = 0; i < puffCount; i++) {
+            const progress = (t * 0.55 + i / puffCount) % 1;
+            const spread = gasVis.isColored ? 22 : 16;
+            const vx = width / 2 + Math.sin(t * 1.1 + i * 1.6) * spread;
+            const vy = topY - 8 - progress * 68;
+            const radius = (gasVis.isColored ? 11 : 9) + progress * 15;
+            ctx.globalAlpha = (1 - progress) * (gasVis.isColored ? 0.68 : 0.36);
+            ctx.fillStyle = gasVis.color;
             ctx.beginPath();
             ctx.arc(vx, vy, radius, 0, Math.PI * 2);
             ctx.fill();
@@ -367,10 +405,10 @@ export const VesselRenderer: React.FC<VesselRendererProps> = ({
         ctx.stroke();
 
         // Stopcock bar
-        ctx.fillStyle = '#c98a32';
+        ctx.fillStyle = '#3b82f6';
         ctx.fillRect(width / 2 - 14, height - 30, 28, 4);
 
-        ctx.strokeStyle = 'rgba(181, 190, 185, 0.5)';
+        ctx.strokeStyle = 'rgba(182, 196, 216, 0.5)';
         ctx.lineWidth = 1;
         for (let t = 22; t < height - 42; t += 14) {
           ctx.beginPath();
@@ -423,6 +461,41 @@ export const VesselRenderer: React.FC<VesselRendererProps> = ({
           display: 'block'
         }}
       />
+      {fillLevel > 0 && outcome.gas.present && (() => {
+        const gasVis = resolveGasVisual(outcome.gas.name, outcome.gas.color);
+        return (
+          <div
+            style={{
+              position: 'absolute',
+              left: '-96px',
+              top: '18%',
+              background: 'var(--bg-surface)',
+              border: '1px solid var(--border-subtle)',
+              borderRadius: '4px',
+              padding: '4px 8px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              pointerEvents: 'none',
+              whiteSpace: 'nowrap'
+            }}
+          >
+            <span
+              style={{
+                width: '8px',
+                height: '8px',
+                borderRadius: '50%',
+                background: gasVis.color,
+                border: '1px solid rgba(255,255,255,0.35)',
+                flexShrink: 0
+              }}
+            />
+            <span style={{ fontSize: '10.5px', fontFamily: 'var(--mono)', color: 'var(--text-primary)' }}>
+              ↑ {outcome.gas.name}
+            </span>
+          </div>
+        );
+      })()}
       {fillLevel > 0 && (
         <div
           style={{
@@ -456,7 +529,7 @@ export const VesselRenderer: React.FC<VesselRendererProps> = ({
                 bottom: 0,
                 width: '100%',
                 height: `${Math.min(100, Math.max(10, ((temperature - 20) / 80) * 100))}%`,
-                background: temperature > 50 ? '#d46a5b' : '#c98a32',
+                background: temperature > 50 ? '#f87171' : '#3b82f6',
                 transition: 'height 0.4s ease, background-color 0.4s ease'
               }}
             />

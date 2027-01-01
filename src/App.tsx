@@ -25,7 +25,7 @@ const BrandMark: React.FC = () => (
       strokeLinecap="square"
       strokeLinejoin="miter"
     />
-    <path d="M22 39h20l4.5 9.2a1 1 0 0 1-.9 1.4H18.4a1 1 0 0 1-.9-1.4L22 39Z" fill="#c98a32" />
+    <path d="M22 39h20l4.5 9.2a1 1 0 0 1-.9 1.4H18.4a1 1 0 0 1-.9-1.4L22 39Z" fill="#3b82f6" />
   </svg>
 );
 

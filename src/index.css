@@ -6,59 +6,60 @@
   font-weight: 400;
 
   color-scheme: dark;
-  color: #e8e6df;
-  background-color: #151917;
+  color: #f1f5f9;
+  background-color: #0f172a;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  /* Soapstone & Chalkboard Chemistry Bench — restrained, architectural, no AI glow */
-  --bg-main: #151917;      /* deep olive-charcoal soapstone */
-  --bg-surface: #1b201d;   /* bench panel */
-  --bg-subtle: #222825;    /* recessed/hover surface */
-  --bg-well: #111513;      /* instrument stage & code wells */
-  --bg-hover: #29312d;
+  /* Flat Dark Blue Laboratory Palette */
+  --bg-main: #0f172a;      /* deep slate blue */
+  --bg-surface: #152038;   /* panel blue */
+  --bg-subtle: #1c2b4a;    /* elevated control blue */
+  --bg-well: #0b1120;      /* recessed glassware stage */
+  --bg-hover: #24365b;
 
-  --border-subtle: #2a312d;
-  --border-strong: #3e4842;
+  --border-subtle: #253654;
+  --border-strong: #374e78;
 
-  --text-primary: #e8e6df;   /* warm bone ink */
-  --text-secondary: #a7b0aa; /* muted slate-sage */
-  --text-muted: #76807a;     /* quiet label gray */
+  --text-primary: #f1f5f9;
+  --text-secondary: #b6c4d8;
+  --text-muted: #7f95b3;
+  --text-faint: #5e7494;
 
-  /* Instrument Accents — calm amber & chalk sage */
-  --accent: #c98a32;         /* brass / Bunsen amber */
-  --accent-tint: #282115;
-  --accent-border: #594322;
+  /* Accents */
+  --accent: #3b82f6;
+  --accent-tint: #172a4a;
+  --accent-border: #2c528f;
 
-  --primary: #e8e6df;        /* solid bone action button */
-  --primary-ink: #151917;
+  --primary: #e2e8f0;
+  --primary-ink: #0b1120;
   --primary-hover: #ffffff;
-  --primary-tint: #242b27;
-  --primary-border: #404b45;
+  --primary-tint: #1c2b4a;
+  --primary-border: #374e78;
 
-  --secondary: #7ea3b8;      /* muted steel glass blue (stir/volume) */
-  --secondary-tint: #1b2429;
-  --secondary-border: #32444e;
+  --secondary: #60a5fa;
+  --secondary-tint: #172742;
+  --secondary-border: #2c4a7a;
 
-  --safe: #6fa882;           /* muted chalk sage */
-  --safe-tint: #18261e;
-  --safe-border: #2c4a38;
+  --safe: #4ade80;
+  --safe-tint: #112a22;
+  --safe-border: #205442;
 
-  --warning: #d49a3a;        /* warm ochre */
-  --warning-tint: #272115;
-  --warning-border: #52401f;
+  --warning: #fbbf24;
+  --warning-tint: #2b2312;
+  --warning-border: #5c481c;
 
-  --danger: #d46a5b;         /* iron oxide rust */
-  --danger-tint: #2a1a18;
-  --danger-border: #5c322c;
+  --danger: #f87171;
+  --danger-tint: #2e1a20;
+  --danger-border: #662e39;
 
   --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --glass-bg: #1b201d;
-  --glass-border: #2a312d;
+  --glass-bg: #152038;
+  --glass-border: #253654;
   --glass-shadow: none;
 }
 
@@ -67,7 +68,7 @@
   margin: 0;
   padding: 0;
   scrollbar-width: thin;
-  scrollbar-color: #2f3833 transparent;
+  scrollbar-color: #2b3f63 transparent;
 }
 
 ::-webkit-scrollbar {
@@ -78,10 +79,10 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #2f3833;
+  background: #2b3f63;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #435049;
+  background: #3d5685;
 }
 
 body {
@@ -96,14 +97,12 @@ code {
   font-family: var(--mono);
 }
 
-/* Flat architectural panel */
 .glass-panel {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: 5px;
 }
 
-/* Inputs */
 input, select, textarea {
   background: var(--bg-well);
   border: 1px solid var(--border-subtle);
@@ -122,10 +121,9 @@ textarea::placeholder {
 }
 
 input:focus, select:focus, textarea:focus {
-  border-color: var(--border-strong);
+  border-color: var(--accent);
 }
 
-/* Buttons — crisp, flat, tactile instrument keys */
 button {
   font-family: inherit;
   font-weight: 500;
@@ -207,7 +205,6 @@ textarea:focus-visible {
   flex-shrink: 0;
 }
 
-/* Utilities */
 .flex-center {
   display: flex;
   align-items: center;
@@ -223,7 +220,6 @@ textarea:focus-visible {
   letter-spacing: 0.08em;
 }
 
-/* Main 3-column workbench layout */
 .app-container {
   display: grid;
   grid-template-columns: 272px minmax(0, 1fr) 364px;
